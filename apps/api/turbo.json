@@ -1,0 +1,11 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // apps/api 的 build 是 tsc --noEmit（只做类型检查、不产出 dist）。
+      // 继承根配置会声明 dist/** 产物，导致 turbo 缓存与语义误导（P3-5）。
+      "outputs": []
+    }
+  }
+}

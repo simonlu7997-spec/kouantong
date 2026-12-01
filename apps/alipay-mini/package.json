@@ -1,0 +1,30 @@
+{
+  "name": "@ktt/alipay-mini",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./miniprogram/app.ts",
+  "types": "./miniprogram/app.ts",
+  "exports": {
+    ".": {
+      "types": "./miniprogram/app.ts",
+      "import": "./miniprogram/app.ts",
+      "default": "./miniprogram/app.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@ktt/i18n": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

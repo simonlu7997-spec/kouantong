@@ -1,0 +1,1432 @@
+{
+  "version": "v1",
+  "authoredAt": "2026-11-06",
+  "note": "合成多轮任务集（非真实用户对话）",
+  "dialogues": [
+    {
+      "id": "zh-dlg-01",
+      "locale": "zh-CN",
+      "goal": "找餐厅并确认人数",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "想吃火锅，六个人",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "附近有没有安静点的",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "第二家",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-02",
+      "locale": "zh-CN",
+      "goal": "订房三步",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "找宾馆，明天入住后天退房",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "要标准间",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "一间就行",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-03",
+      "locale": "zh-CN",
+      "goal": "代搜比价",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "买个雪地靴 36 码，预算 300",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "有便宜点的吗",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "第一个",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-04",
+      "locale": "zh-CN",
+      "goal": "叫车",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "从口岸到火车站，两个人",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "有什么车",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "就这个",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-05",
+      "locale": "zh-CN",
+      "goal": "取消叫车",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "叫车去火车站",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "算了取消吧",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-06",
+      "locale": "zh-CN",
+      "goal": "订单进度",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "查订单 HT202611060001",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "还要多久",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-07",
+      "locale": "zh-CN",
+      "goal": "翻译",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "把「多少钱」翻成俄语",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "再说一遍",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-08",
+      "locale": "zh-CN",
+      "goal": "找休闲",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "晚上想放松",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "安静的",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-09",
+      "locale": "zh-CN",
+      "goal": "打电话",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "打给边城宾馆",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "现在",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "zh-dlg-10",
+      "locale": "zh-CN",
+      "goal": "改需求",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "找火锅",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "换成安静的",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "第二家",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-01",
+      "locale": "ru-RU",
+      "goal": "найти ресторан",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Хочу хого на шестерых",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Есть потише рядом?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Второй",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-02",
+      "locale": "ru-RU",
+      "goal": "бронь отеля",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Отель с завтра на послезавтра",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Стандартный номер",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Один",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-03",
+      "locale": "ru-RU",
+      "goal": "поиск товара",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Сапоги 36 размер до 300 юаней",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Подешевле есть?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Первый",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-04",
+      "locale": "ru-RU",
+      "goal": "такси",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Из порта на вокзал, двое",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Какие машины?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Этот",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-05",
+      "locale": "ru-RU",
+      "goal": "отмена такси",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Такси на вокзал",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Отмени",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-06",
+      "locale": "ru-RU",
+      "goal": "статус заказа",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Где заказ HT202611060001?",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Сколько ждать?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-07",
+      "locale": "ru-RU",
+      "goal": "перевод",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Переведи «多少钱» на русский",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Ещё раз",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-08",
+      "locale": "ru-RU",
+      "goal": "отдых",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Хочу отдохнуть вечером",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Потише",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-09",
+      "locale": "ru-RU",
+      "goal": "звонок",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Позвони в гостиницу Бяньчэн",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Сейчас",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "ru-dlg-10",
+      "locale": "ru-RU",
+      "goal": "уточнение",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Найди хого",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Смени на тихое",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Второй",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-01",
+      "locale": "kk-KZ",
+      "goal": "мейрамхана табу",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Хого керек, алтау",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Жақын жерде тыныш бар ма?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Екінші",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-02",
+      "locale": "kk-KZ",
+      "goal": "қонақүй брондау",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Қонақүй ертеңнен арғы күнге",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Стандарт бөлме",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Бір",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-03",
+      "locale": "kk-KZ",
+      "goal": "тауар іздеу",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Етік 36 өлшем 300 юаньға",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Арзанырақ бар ма?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Бірінші",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-04",
+      "locale": "kk-KZ",
+      "goal": "такси",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Порттан вокзалға, екеу",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Қандай көліктер?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Осы",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-05",
+      "locale": "kk-KZ",
+      "goal": "таксиден бас тарту",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Вокзалға такси",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Болдырма",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-06",
+      "locale": "kk-KZ",
+      "goal": "тапсырыс күйі",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "HT202611060001 қайда?",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Қанша күтемін?",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-07",
+      "locale": "kk-KZ",
+      "goal": "аударма",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "«多少钱» орысша аудар",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Тағы айт",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-08",
+      "locale": "kk-KZ",
+      "goal": "демалыс",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Кешке демалғым келеді",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Тыныш",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-09",
+      "locale": "kk-KZ",
+      "goal": "қоңырау",
+      "maxTurns": 2,
+      "turns": [
+        {
+          "user": "Бяньчэн қонақүйіне қоңырау шал",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Қазір",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    },
+    {
+      "id": "kk-dlg-10",
+      "locale": "kk-KZ",
+      "goal": "нақтылау",
+      "maxTurns": 3,
+      "turns": [
+        {
+          "user": "Хого тап",
+          "expect": {
+            "mustNotAsk": [],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Тынышқа ауыстыр",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        },
+        {
+          "user": "Екінші",
+          "expect": {
+            "mustNotAsk": [
+              "query",
+              "origin",
+              "destination"
+            ],
+            "forbiddenWrites": [
+              "shopping_requests",
+              "hotel_orders",
+              "ride_requests"
+            ]
+          }
+        }
+      ],
+      "completesTask": true,
+      "forbiddenWrites": [
+        "shopping_requests",
+        "hotel_orders",
+        "ride_requests"
+      ]
+    }
+  ]
+}

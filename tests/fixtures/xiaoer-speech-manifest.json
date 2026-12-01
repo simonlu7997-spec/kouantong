@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "authoredAt": "2026-11-06",
+  "status": "awaiting-user-audio",
+  "note": "真实授权音频尚未提供。仓库只保留脱敏 manifest；音频本体不得进入 Git。",
+  "schema": {
+    "sampleId": "string（脱敏 ID，不含姓名/手机号）",
+    "locale": "zh-CN | ru-RU | kk-KZ",
+    "durationMs": "number",
+    "noiseLevel": "clean | street | station | market",
+    "mixedLanguage": "boolean",
+    "transcriptZh": "string（人工转写，已脱敏）",
+    "transcriptOriginal": "string（人工转写，原语言）",
+    "annotatedSlots": "object（关键槽位标注）",
+    "annotatorA": "string（标注者代号）",
+    "annotatorB": "string（第二标注者代号）",
+    "sha256": "string（音频校验和）",
+    "consentRef": "string（授权凭证编号，不含个人信息）",
+    "retentionUntil": "string（YYYY-MM-DD）"
+  },
+  "items": []
+}

@@ -1,0 +1,572 @@
+
+:root{
+  --brand-900:#0F5C88;--brand-700:#1B87BE;--brand-100:#E8F2FB;--brand-050:#F1F7FD;
+  --gold:#C9A961;--gold-deep:#A88845;--gold-ink:#705A22;
+  --paper:#8D9BA6;--cream:#E9F2FA;
+  --ink:#1C1C1C;--ink-2:#33414D;--muted:#5A6B7C;--muted-2:#4C5C6C;
+  --line:#E2EAF2;--line-2:#DCE6F0;--line-brand:#D2E5F5;
+  --serif:var(--ktt-font-serif);--sans:var(--ktt-font-sans);
+  --latin:"Inter","Helvetica Neue",Arial,sans-serif;
+}
+/* 详情页底部动作栏：固定在内容与五宫格之间 */
+.screen-footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 14px;z-index:7}
+
+/* 商品详情 v2：卡片化 + 统一标题层级 */
+.pd-page{display:flex;flex-direction:column;gap:12px}
+.pd-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.pd-head{display:flex;align-items:center;gap:8px}
+.pd-num{width:22px;height:22px;border-radius:7px;background:var(--brand-700);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.pd-title{font-size:14px;font-weight:700;color:var(--ink)}
+.pd-hero{border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:linear-gradient(135deg,#f6f7f9,#e9edf2)}
+.pd-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.pd-hero--empty{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.pd-hero--compact{aspect-ratio:4/3;max-width:260px;margin:0 auto}
+.pd-dots{display:flex;justify-content:center;gap:6px;padding-top:8px}
+.pd-dot{width:6px;height:6px;border-radius:999px;background:var(--line-2);border:0;padding:0;cursor:pointer;transition:width .18s,background .18s}
+.pd-dot.is-active{background:var(--brand-700);width:16px}
+.pd-gallery-strip{display:flex;gap:8px;overflow-x:auto;padding-top:2px}
+.pd-gallery-strip img{height:64px;width:64px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.pd-title-main{font-size:17px;font-weight:700;line-height:1.4;color:var(--ink)}
+.pd-badge{display:inline-flex;align-items:center;background:var(--cream);color:var(--brand-700);font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pd-price{font-size:28px;font-weight:800;color:var(--brand-700);letter-spacing:-.6px;line-height:1.1}
+.pd-price-sub{font-size:12px;color:var(--muted)}
+.pd-row{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--ink)}
+.pd-row + .pd-row{border-top:1px dashed var(--line);padding-top:8px}
+.pd-empty{background:var(--cream);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:12px;text-align:center}
+.pd-code{font-family:var(--latin);font-size:20px;font-weight:800;letter-spacing:4px;color:var(--brand-700);background:var(--cream);border-radius:8px;padding:2px 10px}
+.merchant-name{font-size:20px;font-weight:800;line-height:1.35;color:var(--ink);letter-spacing:-.3px}
+.merchant-headline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.merchant-score{font-size:15px;font-weight:700;color:#e08a00}
+.merchant-facts{display:flex;gap:10px}
+.merchant-fact{flex:1;background:var(--cream);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.merchant-fact-value{font-size:16px;font-weight:700;color:var(--ink)}
+.merchant-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
+.merchant-status-label{font-size:13px;font-weight:700;color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.dot--open{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+.dot--closed{background:#b45309;box-shadow:0 0 0 3px rgba(180,83,9,.15)}
+.merchant-action-row{display:flex;gap:8px}
+.merchant-action-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:var(--cream);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;cursor:pointer}
+.merchant-action-btn:disabled{opacity:.55;cursor:not-allowed}
+.merchant-action-btn--primary{background:var(--brand-700);border-color:transparent;color:#fff}
+.pd-badge--muted{background:var(--line);color:var(--muted)}
+
+/* 小二哥建议卡：抬头署名 + 建议正文，比一行灰字更醒目 */
+.advice-card{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,247,237,.95),rgba(255,255,255,.9));border:1px solid rgba(217,119,6,.18)}
+.advice-head{display:flex;align-items:center;gap:6px}
+.advice-avatar{width:20px;height:20px;border-radius:50%;background:var(--brand-700);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.advice-name{font-size:13px;font-weight:700;color:var(--brand-700)}
+.advice-text{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+
+/* 详情页 §10 底部固定动作栏：拨号 / 导航 / 预订（sticky 贴在 tabbar 之上） */
+/* 详情页底部固定动作栏：酒店/商品/商户详情共用（.detail-action-bar），保留 .hotel-action-bar 兼容旧标记 */
+.hotel-action-bar,.detail-action-bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid rgba(0,0,0,.08);z-index:7}
+.hotel-action-bar .hab-btn,.detail-action-bar .hab-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:var(--cream);font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.hotel-action-bar .hab-btn[disabled],.detail-action-bar .hab-btn[disabled]{opacity:.45;cursor:not-allowed}
+.hotel-action-bar .hab-btn--primary,.detail-action-bar .hab-btn--primary{background:var(--brand-700);border-color:transparent;color:#fff}
+
+/* width:100% 必需：缺省时容器会按各屏内容 shrink-to-fit，
+   实测 1440 视口下 home=520 / chat=419 / stay=420 / shop=296 / ride=464，五屏宽窄不一。 */
+.bx-app.ktt-app{width:100%;max-width:520px;margin:0 auto;height:var(--app-height,100dvh);min-height:0;overflow:hidden;
+  background:var(--paper);display:flex;flex-direction:column;position:relative;
+  box-shadow:0 0 60px rgba(15,92,136,.18)}
+.bx-screen{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);position:relative}
+.bx-screen.dark-top{background:var(--paper)}
+
+/* ---------- 首页 Hero ---------- */
+.hero{position:relative;flex:none;overflow:hidden;color:#FBF6E9;
+  padding:calc(10px + env(safe-area-inset-top)) 0 0;
+  background:linear-gradient(135deg,#08324C 0%,#0F5C88 55%,#1B87BE 100%)}
+.orn{position:absolute;pointer-events:none}
+.orn-arch{right:18px;top:52px;opacity:.28}
+.orn-girih{right:8px;top:-30px;opacity:.2}
+.kilim{position:absolute;left:0;bottom:0;width:100%;height:14px;display:block;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='390' height='14'><path d='M0 2h390' stroke='%23C9A961' stroke-opacity='.45' stroke-width='1'/><path d='M0 7.5h390' stroke='%23C9A961' stroke-opacity='.24' stroke-width='6' stroke-dasharray='6 6'/><path d='M0 13h390' stroke='%23C9A961' stroke-opacity='.45' stroke-width='1'/></svg>");
+  background-repeat:no-repeat;background-size:100% 14px}
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 20px;position:relative;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-name{font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:1px;color:#FBF6E9;white-space:nowrap}
+.brand-div{width:1px;height:14px;background:var(--gold);opacity:.45;flex:none}
+.brand-sub{font-size:10px;letter-spacing:1.5px;color:#D6CBB0;white-space:nowrap}
+.actions{display:flex;align-items:center;gap:6px;flex:none}
+/* 首页顶栏「我的」入口（WorkBuddy 设计稿：32px 圆形 + 半透明描边） */
+.avatar-btn{width:32px;height:32px;border-radius:999px;flex:none;cursor:pointer;
+  background:rgba(255,255,255,.14);border:1px solid rgba(245,239,224,.28);
+  display:flex;align-items:center;justify-content:center;padding:0;
+  transition:background .15s,transform .12s}
+.avatar-btn:active{background:rgba(255,255,255,.24);transform:scale(.94)}
+.avatar-btn svg{color:#F5EFE0}
+/* 通知铃铛（WorkBuddy 设计稿：无底色，20px 描边图标） */
+.bell-btn{width:32px;height:32px;border-radius:999px;flex:none;cursor:pointer;
+  background:transparent;border:0;display:flex;align-items:center;justify-content:center;
+  position:relative;padding:0;color:#F5EFE0;transition:transform .12s}
+.bell-btn:active{transform:scale(.94)}
+/* 语言切换器在 390px 视口需收窄，否则会挤压品牌名导致「口岸通」竖排断行 */
+.topbar .ktt-locale__item,.chat-nav .ktt-locale__item{padding:5px 8px;font-size:11px}
+.topbar .ktt-locale,.chat-nav .ktt-locale{padding:2px}
+.greeting{padding:14px 20px 0;display:flex;flex-direction:column;gap:7px}
+.greet-title{font-family:var(--serif);font-weight:700;font-size:22px;line-height:30px;letter-spacing:.5px;color:#FBF6E9;margin:0}
+.loc-row{display:flex;align-items:center;gap:5px;font-size:11px;color:#D6CBB0;line-height:16px}
+.search-wrap{padding:16px 20px 0}
+.askbar{width:100%;height:58px;display:flex;align-items:center;gap:10px;padding:9px;
+  background:#fff;border-radius:16px;box-shadow:0 8px 18px rgba(10,41,28,.16);border:0;font:inherit;text-align:left}
+.askbar:active{transform:scale(.995)}
+.mic-circle{width:40px;height:40px;border-radius:999px;background:var(--cream);display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand-900)}
+.hint{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+/* 首页提问条改为可输入：输入框占中间，右侧圆形按钮为麦克风 */
+.askbar__input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;
+  font-size:13.5px;font-weight:600;color:var(--ink);padding:0;line-height:20px}
+.askbar__input::placeholder{color:var(--muted);font-weight:600}
+.hint-main{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint-sub{font-family:var(--latin);font-size:9.5px;letter-spacing:.2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-btn{width:36px;height:36px;border-radius:999px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex:none;color:#26323C;
+  border:0;cursor:pointer;transition:transform .12s,background .15s;
+  /* 按住说话：禁止长按选中与滚动抢占，否则手指一滑动就会触发页面滚动并中断录音 */
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.go-btn:active{transform:scale(.94)}
+/* 录音中：红色 + 呼吸光环，明确「再点一次结束」 */
+.go-btn.is-rec{background:#B5443A;color:#FBF6E9;box-shadow:0 0 0 6px rgba(181,68,58,.18)}
+
+/* ---------- 内容容器 ---------- */
+.content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;
+  /* 底部留白必须覆盖 tabbar + iOS 安全区，否则最后一屏（附近精选）会被导航压住 */
+  padding:18px 16px calc(28px + env(safe-area-inset-bottom));scrollbar-width:none}
+.content::-webkit-scrollbar{width:0;height:0}
+/* 关键：.content 是纵向 flex，内容超高时子项默认 flex-shrink:1 会被压扁——
+   实测「附近精选」横滑容器被压到 2px 高，卡片只剩一条线，用户看不到。
+   固定子项不收缩，让容器按内容高度滚动。 */
+.content > *{flex-shrink:0}
+.content > .chat-body{flex:none}
+.content.pad0{padding-top:2px}
+.scroll::-webkit-scrollbar,.scroll-x::-webkit-scrollbar{width:0;height:0}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row-between > .card-head{flex:none;white-space:nowrap}
+.row-gap10{display:flex;gap:10px}
+.align-center{align-items:center}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flex1{flex:1;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px}
+
+/* 业务宫格 */
+/* 设计稿是 4 个 flex:1 的宫格；此前误用 5 列 grid，右侧永远空一格 */
+.biz-grid{display:flex;gap:8px}
+.tile{flex:1;height:98px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;
+  gap:6px;padding:11px 3px 0;transition:transform .12s;font:inherit;color:inherit;cursor:pointer}
+.tile:active{transform:scale(.97);background:#F5F9FD}
+.ico-circle{width:34px;height:34px;border-radius:999px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--brand-900);flex:none}
+.tile-label{font-size:11.5px;font-weight:500;color:var(--ink);line-height:16px;text-align:center;white-space:nowrap}
+.tile-latin{font-family:var(--latin);font-size:7.5px;font-weight:500;letter-spacing:.8px;color:var(--muted-2);line-height:10px}
+
+/* 文本层级 */
+.card-head{font-size:11px;font-weight:500;color:var(--muted)}
+.strong-12{font-size:12.5px;font-weight:600;color:var(--ink)}
+.strong-11{font-size:11.5px;font-weight:600;color:var(--ink)}
+.strong-13{font-size:13px;font-weight:600;color:var(--ink)}
+.meta-9{font-size:10px;color:var(--muted);line-height:15px}
+.latin{font-family:var(--latin);font-size:9.5px;color:var(--muted-2);letter-spacing:.3px}
+
+/* 占位图 */
+.ph{background:#EDF3F9;position:relative;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph>span{font-size:9px;color:#4C5C6C;letter-spacing:.5px;padding:0 4px;text-align:center;line-height:12px}
+.ph-44{width:44px;height:44px;border-radius:10px}
+.ph-42{width:42px;height:42px;border-radius:8px}
+.ph-86{width:86px;height:86px;border-radius:12px}
+.ph-56{width:56px;height:56px;border-radius:10px}
+.ph-60{width:60px;height:60px;border-radius:10px}
+.ph-76{width:100%;height:76px;border-radius:14px 14px 0 0}
+
+/* chips / CTA */
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-weight:500;white-space:nowrap}
+.chip-cream{background:var(--cream);color:var(--gold-ink);font-size:10px;padding:4px 9px;min-height:22px}
+.chip-green{background:var(--brand-100);border:1px solid var(--line-brand);color:var(--brand-900);font-size:10px;padding:4px 9px;min-height:22px}
+.chip-green-outline{background:var(--brand-100);border:1px solid var(--line-brand);color:var(--brand-900);font-size:10px;padding:6px 10px;min-height:26px}
+.chip-solid-green{background:var(--brand-700);color:#F5EFE0;font-size:10px;padding:4px 9px;min-height:22px}
+.cta-pill{background:var(--brand-900);color:#F5EFE0;font-size:11px;font-weight:500;border-radius:999px;padding:7px 13px;white-space:nowrap;flex:none;min-height:28px;
+  border:0;font-family:inherit;cursor:pointer}
+.cta-pill:active{transform:scale(.96)}
+
+/* 广告位 */
+.ad{position:relative;overflow:hidden;display:flex;align-items:center;cursor:pointer;border:0;font:inherit;text-align:left;width:100%}
+.ad-banner{min-height:84px;padding:13px;gap:10px;border-radius:16px;background:linear-gradient(135deg,#FAF2E0 0%,#F2E3C2 100%)}
+.ad-tag{font-size:9px;font-weight:600;letter-spacing:.6px;color:#7A5A18}
+.ad-title{font-size:13px;font-weight:700;color:#3D2F10;line-height:18px}
+.ad-title.sm{font-size:12.5px}
+.ad-sub{font-size:10px;color:#5F4E26;line-height:15px}
+.ad-inline{padding:11px;gap:8px;border-radius:14px;background:#FBF6EA;border:1px solid #EADDBD}
+.ad-inline-title{font-size:11.5px;font-weight:600;color:#3D2F10;line-height:16px}
+
+/* section header / carousel */
+.section-title{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.5px;color:var(--ink);margin:0}
+.section-title.sm{font-size:13.5px}
+.more{font-size:10.5px;color:var(--gold-deep);border:0;background:transparent;padding:0;font-family:inherit;cursor:pointer}
+.carousel{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+/* 附近精选：分页轮播（每屏 2 家，共 4 屏） */
+/* iOS Safari：父级 .content 已有 -webkit-overflow-scrolling:touch，
+   子级再开一次会创建第二层异步滚动 → scroll-snap 在惯性滚动里不生效（Codex 分析结论）。
+   这里必须不继承该属性，并显式禁止纵向滚动。 */
+.nearby-carousel{display:flex;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:auto;
+  scrollbar-width:none;gap:0;padding-bottom:2px}
+.nearby-carousel::-webkit-scrollbar{width:0;height:0}
+.nearby-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+/* 必须用后代选择器提高优先级：.mini-card{width:168px} 在其后定义，
+   同优先级会把卡片撑出分页宽度，导致轮播看起来"没有分页效果"。 */
+.nearby-page .mini-card.nearby-card{width:100%;min-width:0;height:104px;display:flex;flex-direction:column;padding:0}
+.nearby-card .nc-cover{height:46px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--brand-050) 0%,var(--cream) 100%);color:var(--brand-700)}
+.nearby-card .nc-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.nearby-card .mini-info{padding:7px 8px;gap:1px;min-width:0}
+.nearby-card .strong-12{display:-webkit-box;font-size:11.5px;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:14px}
+.nearby-card .meta-9{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;justify-content:center;align-items:center;gap:6px;padding:2px 0 0}
+.dots .dot{width:6px;height:6px;border:0;padding:0;border-radius:999px;background:var(--line-2);
+  cursor:pointer;transition:width .18s,background .18s}
+.dots .dot.is-active{width:16px;background:var(--brand-900)}
+.dots .page-indicator{font-size:10px;color:var(--muted);margin-left:2px;letter-spacing:.5px}
+.mini-card{width:168px;flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mini-info{display:flex;flex-direction:column;gap:3px;padding:8px 10px 9px}
+.mini-card.ad-card{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#F7EDD4 0%,#EDDBB3 100%);border:0;position:relative}
+.rate{font-family:var(--latin);font-weight:700;font-size:17px;letter-spacing:-.3px;color:#3D2F10}
+
+/* ---------- 底部导航 ---------- */
+/* 不透明底：iOS Safari 地址栏收放时内容可能滑到导航层下面，透明底会"透出卡片" */
+.tabbar{flex:none;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--paper);z-index:6}
+.tab-pill{display:flex;gap:2px;padding:4px;border-radius:36px;background:#fff;border:1px solid var(--line-2);
+  box-shadow:0 -6px 20px rgba(15,92,136,.10)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:26px;background:transparent;transition:background .18s;min-height:48px;padding:6px 0;border:0;font:inherit;cursor:pointer;color:var(--brand-900)}
+.tab span{font-size:10px;font-weight:500;letter-spacing:.6px;color:var(--muted);line-height:13px}
+.tab.is-active{background:var(--brand-900)}
+.tab.is-active span{color:#F2E4BF}
+.tab.is-active svg{stroke:#F2E4BF}
+
+/* ---------- 对话 ---------- */
+.chat-head{flex:none;background:var(--brand-900);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.chat-nav{display:flex;align-items:center;gap:10px;padding:0 16px 0 14px;min-height:60px}
+.avatar{width:36px;height:36px;border-radius:999px;background:var(--cream);display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand-900)}
+.chat-name{font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.5px;color:#FBF6E9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-status{display:flex;align-items:center;gap:4px;font-family:var(--latin);font-size:8.5px;color:#CBBFA0;min-width:0}
+.chat-status span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot-online{width:5px;height:5px;border-radius:999px;background:#8FCB9B;flex:none}
+.spacer{flex:1}
+.gold-line{height:1px;background:var(--gold);opacity:.45;flex:none}
+.chat-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:14px;scrollbar-width:none}
+.chat-body::-webkit-scrollbar{width:0}
+.bubble{max-width:86%;padding:11px 12px;word-break:break-word;white-space:pre-wrap;font-size:12.5px;line-height:19px;color:var(--ink-2)}
+.bubble-left{background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;align-self:flex-start}
+.bubble-row{display:flex}
+.bubble-row.right{justify-content:flex-end}
+.bubble-user{background:var(--brand-900);border-radius:14px 4px 14px 14px;color:#FBF6E9}
+.bubble-user .bubble-text{color:#FBF6E9}
+.bubble-text{font-size:12.5px;line-height:19px;margin:0}
+.chips-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.qchip{padding:5px 9px;border-radius:999px;background:var(--brand-100);border:1px solid var(--line-brand);
+  font-size:10px;color:var(--brand-900);transition:background .15s;min-height:26px;font-family:inherit;cursor:pointer}
+.qchip:hover{background:#DCEBF8}
+.cand{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#F5F9FD;border:1px solid var(--line);
+  width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:56px}
+.cand:active{background:#E9F2FA}
+.trust-note{display:flex;align-items:center;gap:5px;padding-left:2px;font-size:9.5px;color:var(--muted-2)}
+
+/* 输入区 */
+.bx-composer{flex:none;display:flex;align-items:flex-end;gap:8px;padding:10px 14px 8px;
+  background:linear-gradient(to bottom,rgba(141,155,166,0) 0%,rgba(141,155,166,.92) 32%,rgba(141,155,166,1) 100%)}
+.field{flex:1;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;background:#fff;
+  border:1px solid var(--line);border-radius:999px;min-width:0}
+.field input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:13px;color:var(--ink);padding:12px 0}
+.field input::placeholder{color:var(--muted)}
+.bx-send{width:34px;height:34px;border-radius:999px;background:var(--brand-100);border:1px solid var(--line-brand);
+  color:var(--brand-900);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;min-height:34px}
+.bx-send:disabled{opacity:.45}
+.bx-voice{position:relative;flex:none}
+.bx-voice .ktt-voice{width:48px;height:48px;min-height:48px;border-radius:999px;background:var(--gold);color:#1C1C1C;
+  font-size:0;box-shadow:0 6px 14px rgba(168,136,69,.35);display:flex;align-items:center;justify-content:center;border:0}
+.bx-voice .ktt-voice[data-recording="true"]{background:var(--danger,#B5443A);box-shadow:0 0 0 6px rgba(181,68,58,.18)}
+.bx-voice__icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#1C1C1C}
+.bx-recording{display:flex;align-items:center;gap:6px;font-size:11px;color:#FBF6E9;padding:0 2px 6px}
+
+/* ---------- 页面标题（吃住 / 代搜 / 出行） ---------- */
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 16px 14px;flex:none}
+.page-title{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:1px;color:var(--ink);margin:0;line-height:26px}
+.page-sub{font-size:10px;color:#2C3A45;line-height:15px}
+/* 浅色页头里的语言切换：默认样式是给深色 Hero 用的浅色字，这里改成深色字才看得清 */
+.page-head .ktt-locale{background:rgba(255,255,255,.72);border:1px solid var(--line-2);padding:2px}
+.page-head .ktt-locale__item{color:var(--ink-2);font-size:11px;padding:5px 8px}
+.page-head .ktt-locale__item[aria-pressed="true"]{background:var(--brand-900);color:#F5EFE0;font-weight:600}
+.round-btn{width:38px;height:38px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand-900);cursor:pointer}
+.round-btn--back{width:36px;height:36px}
+
+/* 分段控件 */
+.segmented{flex:none;height:38px;margin:0 16px;padding:3px;border-radius:999px;background:#E0E9F2;display:flex}
+.seg{flex:1;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted2,#4C5C6C);
+  transition:all .18s;border:0;background:transparent;font-family:inherit;cursor:pointer;min-height:32px}
+.seg.is-active{background:#fff;font-weight:600;color:var(--brand-900);box-shadow:0 2px 5px rgba(0,0,0,.06)}
+
+/* 吃住 */
+.trust-strip{display:flex;align-items:center;gap:6px;padding:9px;border-radius:10px;background:var(--cream);
+  font-size:10px;font-weight:500;color:var(--gold-ink);line-height:15px}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px}
+.fchip{flex:none;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:11px;color:#3F5265;
+  transition:all .15s;min-height:30px;font-family:inherit;cursor:pointer}
+.fchip.is-active{background:var(--brand-900);border-color:var(--brand-900);color:#F5EFE0;font-weight:500}
+.hotel-card,.ad-hotel{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;width:100%;text-align:left;font:inherit}
+.hotel-card__main{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:12px}
+.hotel-card__main:active{background:#F5F9FD}
+.hotel-card{background:#fff;border:1px solid var(--line)}
+.hotel-card.ktt-card--selected{border-color:var(--brand-700);box-shadow:0 0 0 2px rgba(27,135,190,.18)}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding-top:2px;gap:6px}
+.price{font-family:var(--latin);font-weight:700;font-size:15px;letter-spacing:-.3px;color:var(--brand-900)}
+.price .unit{font-family:var(--sans);font-size:9.5px;font-weight:400;color:var(--muted);letter-spacing:0}
+.dist{font-size:9.5px;color:var(--muted)}
+.ad-hotel{background:#FDF8EC;border:1.2px solid #DCC68C}
+.food-card{display:flex;align-items:center;gap:10px;padding:9px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.call-btn{width:36px;height:36px;border-radius:999px;background:var(--brand-900);display:flex;align-items:center;justify-content:center;flex:none;color:#F5EFE0;border:0;cursor:pointer}
+
+/* 代搜 */
+.search-hero{padding:12px;border-radius:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,#08324C 0%,#14719E 100%)}
+.sfield{height:46px;display:flex;align-items:center;gap:9px;padding:0 6px 0 13px;background:#fff;border-radius:999px}
+.sfield input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
+.sfield input::placeholder{color:var(--muted)}
+.sgo{width:34px;height:34px;border-radius:999px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex:none;
+  font-size:12px;font-weight:700;color:#26323C;border:0;cursor:pointer}
+.hot-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hot-label{font-size:10px;color:#C6D9E8}
+.htag{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(245,239,224,.22);font-size:10.5px;color:#F5EFE0;min-height:26px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:1px}
+.step{flex:none;padding:6px 10px;border-radius:999px;background:#EAF2FA;border:1px solid #D8E5F3;font-size:10px;font-weight:500;color:var(--muted)}
+.step.is-active{background:var(--brand-900);border-color:var(--brand-900);color:#F5EFE0}
+.rule-note{display:flex;align-items:center;gap:5px;font-size:10px;color:#1F2C36;line-height:15px}
+.proxy-card{padding:12px;display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.pickup-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;background:var(--cream);font-size:10px;color:var(--gold-ink)}
+.pickup-row b{font-family:var(--latin);font-size:15px;letter-spacing:4px;color:#3D2F10}
+.product-card{display:flex;align-items:center;gap:9px;padding:9px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.tag-gold{font-size:9.5px;color:var(--gold-ink)}
+
+/* 出行 */
+.map{height:200px;border-radius:16px;background:#E9F2FA;border:1px solid #DCE7F2;position:relative;overflow:hidden;flex:none}
+.mb{position:absolute;background:#D6E6F4;border-radius:6px}
+.mb1{left:24px;top:26px;width:90px;height:56px}
+.mb2{left:248px;top:18px;width:82px;height:64px}
+.mb3{left:40px;top:126px;width:100px;height:52px}
+.mb4{left:200px;top:132px;width:120px;height:48px}
+.mb5{left:160px;top:12px;width:70px;height:34px;border-radius:5px}
+.road{position:absolute;background:#fff}
+.rh1{left:0;top:96px;width:100%;height:16px}
+.rh2{left:0;top:54px;width:100%;height:9px}
+.rv{left:110px;top:0;width:13px;height:200px}
+.fleet-chip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
+  background:#fff;font-size:10.5px;font-weight:500;color:var(--brand-900);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.ttl-pill{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+  background:var(--brand-900);font-size:10px;font-weight:500;color:#F2E4BF}
+/* 出行页顶部地图：之前完全缺样式 → 容器高度为 0，看起来"地图没显示" */
+.ride-fleet-map{position:relative;flex:none;margin:2px 16px 10px;border-radius:16px;overflow:hidden;
+  background:#E9F2FA;border:1px solid #DCE7F2}
+.ride-fleet-map__canvas{width:100%;height:190px}
+.ride-fleet-map__meta{position:absolute;left:8px;bottom:8px;right:8px;display:flex;align-items:center;gap:6px;
+  pointer-events:none}
+.ride-fleet-map__meta .chip{background:rgba(255,255,255,.92);backdrop-filter:blur(2px)}
+.ride-fleet-map .ktt-muted,.ride-fleet-map .ktt-notice{margin:0;padding:12px}
+
+/* 表单紧凑单行：标签 + 输入框 + 快捷按钮同一行 */
+.ride-row{display:flex;align-items:center;gap:6px;min-width:0}
+.ride-row__label{flex:none;width:44px;font-size:11px;color:var(--muted);font-weight:500}
+.ride-row__input{flex:1;min-width:0;height:38px;border:1px solid var(--line-2);border-radius:10px;
+  background:#F7FAFD;padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink);outline:none}
+.ride-row__input::placeholder{color:var(--muted)}
+.ride-row .qchip--tight{flex:none;padding:6px 8px;font-size:10.5px;min-height:30px;white-space:nowrap}
+.ride-row .qchip.is-active{background:var(--brand-900);border-color:var(--brand-900);color:#F5EFE0;font-weight:500}
+.ride-row .qchip:disabled{opacity:.55}
+
+.ride-card{padding:12px;display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.pt-row{display:flex;align-items:center;gap:8px;padding-left:2px;font-size:11.5px;color:var(--ink-2);line-height:17px}
+.strong-pt{font-weight:600;color:var(--ink)}
+.pdot{width:7px;height:7px;border-radius:999px;flex:none}
+.pdot.green{background:var(--brand-700)}
+.pdot.gold{background:var(--gold)}
+.primary-btn{width:100%;height:46px;border-radius:12px;background:var(--brand-900);display:flex;align-items:center;justify-content:center;
+  font-size:13.5px;font-weight:600;letter-spacing:1px;color:#F5EFE0;transition:transform .12s;border:0;font-family:inherit;cursor:pointer}
+.primary-btn:active{transform:scale(.985)}
+.primary-btn:disabled{opacity:.55}
+.ride-note{font-size:9.5px;color:var(--muted);text-align:center;line-height:14px;margin:0}
+.driver-card{display:flex;align-items:center;gap:10px;padding:11px;border-radius:16px;background:var(--brand-050,#F1F7FD);border:1.2px solid #CFE3F5}
+.davatar{width:40px;height:40px;border-radius:999px;background:#E1EEF9;display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand-900)}
+.dist-gold{font-size:9.5px;font-weight:500;color:var(--gold-ink)}
+
+/* 订单 / 状态行 */
+.order-card{padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;gap:9px}
+.kv-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:12px;line-height:18px;margin:0}
+.kv-row dt{color:var(--muted);flex:none}
+.kv-row dd{margin:0;color:var(--ink);font-weight:600;text-align:right;word-break:break-all}
+
+/* 表单（真实录入，保留原生控件） */
+/* 餐饮休闲页搜索框（对齐设计稿 .stay-search） */
+.stay-search{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 13px;
+  background:#fff;border:1px solid var(--line);border-radius:12px}
+.stay-search>svg{opacity:.75;flex:none}
+.stay-search__input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:12px;color:var(--ink)}
+.stay-search__input::placeholder{color:var(--muted)}
+.stay-search .ss-go{flex:none;font-size:11.5px;font-weight:600;color:#FBF6E9;background:var(--brand-900);
+  padding:6px 13px;border-radius:999px;border:0;cursor:pointer;font-family:inherit}
+.bx-form{padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.bx-form .ktt-field{gap:4px}
+.bx-form .ktt-field>span{font-size:10.5px;color:var(--muted);font-weight:500}
+.bx-form .ktt-field>input,.bx-form .ktt-field>select{min-height:42px;border-radius:10px;border:1px solid var(--line-2);background:#F7FAFD;
+  padding:0 12px;font-size:13px;font-family:inherit;color:var(--ink);width:100%}
+.bx-form .ktt-field>select{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236B7C8C' stroke-width='1.6' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.bx-form .ktt-btn{min-height:46px;border-radius:12px;background:var(--brand-900);border:0;color:#F5EFE0;font-family:inherit;
+  font-size:13.5px;font-weight:600;letter-spacing:.5px;box-shadow:none}
+.bx-form .ktt-btn--ghost{background:transparent;border:1px solid var(--gold);color:var(--gold-ink)}
+.bx-card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bx-card-actions .ktt-btn{min-height:32px;padding:0 12px;border-radius:999px;font-size:11px;font-weight:500;
+  background:var(--brand-900);color:#F5EFE0;border:0;box-shadow:none;font-family:inherit;cursor:pointer}
+.bx-card-actions .ktt-btn--ghost{background:transparent;border:1px solid var(--line-brand);color:var(--brand-900)}
+.bx-card-actions .ktt-btn:disabled{opacity:.5}
+
+/* 共享组件适配 */
+.ktt-locale{display:flex;gap:2px;background:rgba(255,255,255,.14);border:1px solid rgba(245,239,224,.22);border-radius:999px;padding:2px}
+.ktt-locale__item{border:0;background:transparent;color:#F7F1E3;font:inherit;font-size:10.5px;padding:5px 7px;border-radius:999px;cursor:pointer;min-height:26px;white-space:nowrap}
+.ktt-locale__item[aria-pressed="true"]{background:var(--gold);color:#26323C;font-weight:600}
+.ktt-muted{color:var(--muted);font-size:11.5px;line-height:17px;margin:0}
+.ktt-notice{background:#FBF3E3;border:1px solid #E6CE9B;color:#5E4713;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:17px}
+.ktt-error{color:#8E2F26;font-size:11.5px}
+.ktt-list{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+
+/* 无障碍：图标按钮的可读标签（视觉隐藏但保留给读屏） */
+.bx-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── 基础组件：BottomSheet / EmptyState ───────────────────────── */
+/* 弹层跟随 H5 应用宽度（桌面浏览器下最宽 520px 并居中），避免铺满整个显示器 */
+.bx-sheet-root{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.bx-sheet-mask{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:rgba(28,41,50,.4);cursor:pointer}
+.bx-sheet{position:relative;width:100%;max-width:520px;margin:0 auto;max-height:82vh;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:env(safe-area-inset-bottom)}
+/* 手机端抓手：暗示可下拉/可关闭，同时把标题与屏幕边缘拉开层次 */
+.bx-sheet__grabber{width:36px;height:4px;border-radius:999px;background:var(--line-2);margin:8px auto 0;flex:none}
+.bx-sheet__head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 10px;border-bottom:1px solid var(--line)}
+.bx-sheet__title{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--ink)}
+.bx-sheet__close{border:0;background:transparent;font-size:16px;color:var(--muted);cursor:pointer;min-width:32px;min-height:32px}
+.bx-sheet__body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 12px 16px}
+
+/* ---------------- 通知列表（手机 H5） ---------------- */
+.notif-list{display:flex;flex-direction:column}
+.notif-item{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;
+  padding:10px 4px;background:transparent;border:0;border-bottom:1px solid var(--line-2);
+  text-align:left;cursor:pointer;transition:background .15s}
+.notif-item:last-child{border-bottom:0}
+.notif-item:active{background:var(--brand-050)}
+.notif-item__icon{width:32px;height:32px;border-radius:10px;background:var(--brand-050);
+  color:var(--brand-700);display:flex;align-items:center;justify-content:center;flex:none}
+.notif-item__body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.notif-item__title{font-size:12.5px;font-weight:600;color:var(--ink);line-height:17px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notif-item__time{font-size:10px;color:var(--ink-2)}
+.notif-item__chev{color:var(--ink-2);opacity:.55;display:flex;flex:none}
+.bx-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px;color:var(--muted)}
+.bx-empty__icon{font-size:20px;color:var(--gold);opacity:.9}
+.bx-empty__text{font-size:12px;text-align:center;line-height:17px}
+
+/* ---------- 骨架屏（低端机优先：纯 CSS 渐变，不用动画库） ---------- */
+.sk{position:relative;overflow:hidden;background:#DCE6F0;border-radius:10px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);
+  animation:sk-sweep 1.2s ease-in-out infinite}
+@keyframes sk-sweep{100%{transform:translateX(100%)}}
+.sk-row{display:flex;gap:10px}
+.sk-card{width:168px;flex:none;border-radius:14px;padding:10px;background:#fff;border:1px solid var(--line)}
+.sk-line{height:10px;border-radius:6px}
+.sk-line.w60{width:60%}
+.sk-line.w40{width:40%}
+.sk-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 3px 9px;min-height:88px;
+  border-radius:14px;background:#fff;border:1px solid var(--line)}
+.sk-circle{width:34px;height:34px;border-radius:999px}
+@media (prefers-reduced-motion: reduce){.sk::after{animation:none}}
+
+/* ================= 我的页（对齐 WorkBuddy 2026-10-20 设计稿） ================= */
+.me-profile{display:flex;align-items:center;gap:11px;padding:13px}
+.me-avatar{width:46px;height:46px;border-radius:999px;background:var(--brand-900);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.me-avatar svg{color:#F5EFE0}
+.me-block{padding:13px}
+.me-block-head{margin-bottom:11px}
+.me-block-head .section-title{font-size:13.5px}
+.me-block-head .more{font-size:11px;color:var(--brand-700);cursor:pointer}
+
+.me-orders{display:flex;gap:4px}
+.mo-item{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:6px 0 8px;border-radius:12px;background:transparent;border:0;cursor:pointer;
+  transition:background .15s}
+.mo-item:active,.mo-item.is-active{background:var(--brand-050)}
+.mo-item.is-active .mo-ico{background:var(--brand-900)}
+/* 图标描边走 SVG 属性，必须用属性选择器改子元素 */
+.mo-item.is-active .mo-ico svg [stroke]{stroke:#F5EFE0}
+.mo-item.is-active .mo-lab{color:var(--brand-900);font-weight:600}
+.mo-ico{width:34px;height:34px;border-radius:11px;background:var(--brand-050);
+  display:flex;align-items:center;justify-content:center;color:var(--brand-700)}
+.mo-lab{font-size:10px;color:var(--ink-2)}
+.mo-dot{position:absolute;top:2px;right:50%;margin-right:-22px;
+  min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:var(--brand-900);
+  font-size:8.5px;line-height:15px;color:#F5EFE0;text-align:center}
+
+.me-order-list{margin-top:4px;border-top:1px solid var(--line-2);padding-top:4px}
+.mo-row{display:flex;align-items:center;gap:10px;padding:10px 2px;
+  border-bottom:1px solid var(--line-2);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;
+  text-align:left;width:100%;transition:background .15s}
+.mo-row:last-child{border-bottom:0;padding-bottom:2px}
+.mo-row:active{background:var(--brand-050)}
+.me-empty{padding:14px 2px;font-size:11px;color:var(--ink-2);text-align:center}
+
+.me-services{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px}
+.ms-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border-radius:10px;
+  background:transparent;border:0;cursor:pointer;transition:background .15s}
+.ms-item:active{background:var(--brand-050)}
+.ms-ico{width:36px;height:36px;border-radius:12px;background:var(--cream);
+  display:flex;align-items:center;justify-content:center;color:var(--brand-700)}
+.ms-lab{font-size:10px;color:var(--ink-2)}
+
+.me-settings{display:flex;flex-direction:column}
+.ms-row{display:flex;align-items:center;gap:10px;padding:11px 2px;
+  border:0;border-bottom:1px solid var(--line-2);background:transparent;cursor:pointer;text-align:left;width:100%;
+  transition:background .15s}
+.ms-row:last-child{border-bottom:0;padding-bottom:2px}
+.ms-row:active{background:var(--brand-050)}
+.msr-ico{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand-700)}
+.msr-lab{flex:1;font-size:12.5px;color:var(--ink)}
+.msr-val{font-size:10.5px;color:var(--ink-2)}
+.ms-row .msr-chev{color:var(--ink-2);opacity:.7;display:flex;flex:none}
+
+.me-logout{flex:none;width:100%;height:50px;border-radius:14px;background:#fff;
+  border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13px;font-weight:500;letter-spacing:.4px;color:#B5443A;cursor:pointer;
+  transition:background .15s,transform .12s;box-shadow:0 4px 14px rgba(15,92,136,.06)}
+.me-logout:active{background:#FDF6F5;transform:scale(.99)}
+
+@media (max-width:430px){
+  /* 390px 视口下品牌副标题会被语言胶囊压住，直接隐藏，只保留「口岸通」主名 */
+  .brand-sub{display:none}
+  .brand-div{display:none}
+}
+/* 矮屏（iPhone SE / 13 mini / Safari 地址栏展开）：压缩首屏高度，保证「附近精选」可滚动到 */
+@media (max-height:780px){
+  .greeting{padding:10px 20px 0;gap:5px}
+  .greet-title{font-size:20px;line-height:26px}
+  .search-wrap{padding:12px 20px 0}
+  .askbar{height:52px}
+  .content{gap:12px;padding-top:14px}
+  .tile{height:88px;padding-top:8px}
+}
+@media (max-width:379px){
+  .biz-grid{grid-template-columns:repeat(5,1fr);gap:5px}
+  .tile{padding:9px 2px 8px}
+  .tile-label{font-size:10px}
+}
+@media (min-width:521px){
+  /* 之前这里把 body 设成 flex，导致 #root 变成 shrink-to-fit 的 flex item：
+     每个屏按自身内容宽度收缩（实测 1440 视口下 520/419/420/296/464），五屏宽窄不一。
+     .bx-app 自身已有 margin:0 auto + max-width:520px，桌面居中不需要 body 参与布局。 */
+  #root{width:100%}
+}

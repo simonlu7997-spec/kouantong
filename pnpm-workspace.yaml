@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 10 默认阻止依赖的 lifecycle script；Vitest/Vite 依赖的 esbuild 需要安装其原生二进制。
+onlyBuiltDependencies:
+  - esbuild

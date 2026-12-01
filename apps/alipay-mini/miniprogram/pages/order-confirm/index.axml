@@ -1,0 +1,11 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">{{merchantName}}</view>
+    <view class="card__desc">{{roomTypeName}}</view>
+    <view class="muted">{{checkIn}} → {{checkOut}} · {{nights}} · {{roomCount}} · {{guestCount}}</view>
+    <view class="card__price">{{totalLabel}} {{totalText}}</view>
+    <view class="notice">{{holdNotice}}</view>
+    <view class="{{loading ? 'btn btn--disabled' : 'btn'}}" onTap="onConfirm">{{confirmLabel}}</view>
+    <view a:if="{{error}}" class="error">{{error}}</view>
+  </view>
+</view>

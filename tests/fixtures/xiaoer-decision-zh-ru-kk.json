@@ -1,0 +1,4591 @@
+{
+  "version": "v1",
+  "authoredAt": "2026-11-06",
+  "note": "合成文本决策集（非真实用户数据）",
+  "items": [
+    {
+      "id": "zh-001",
+      "locale": "zh-CN",
+      "text": "找一家口岸附近的宾馆，6个人，明天入住后天退房",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-002",
+      "locale": "zh-CN",
+      "text": "找宾管 附近 明晚 住两完",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-003",
+      "locale": "zh-CN",
+      "text": "帮我找 hotel 附近，6 个人，明晚 заезд",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-004",
+      "locale": "zh-CN",
+      "text": "找酒店 标准 房间 明晚 两晚",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-005",
+      "locale": "zh-CN",
+      "text": "预订口岸的宾馆，明天入住，后天退房，1 间房",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-006",
+      "locale": "zh-CN",
+      "text": "预订宾管 明天 住 后天下",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-007",
+      "locale": "zh-CN",
+      "text": "帮我 book 一间房，明晚，одна ночь",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-008",
+      "locale": "zh-CN",
+      "text": "订房 明晚 一晚 二个人",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-009",
+      "locale": "zh-CN",
+      "text": "口岸附近有没有火锅店，6个人",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-010",
+      "locale": "zh-CN",
+      "text": "想吃活锅 六个人 附近",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-011",
+      "locale": "zh-CN",
+      "text": "附近有 хого 吗，六个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-012",
+      "locale": "zh-CN",
+      "text": "想吃点好的，六个人，附近",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-013",
+      "locale": "zh-CN",
+      "text": "口岸附近有按摩的地方吗",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-014",
+      "locale": "zh-CN",
+      "text": "附近 按摸 的地方 吗",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-015",
+      "locale": "zh-CN",
+      "text": "附近有没有 massage，安静的",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-016",
+      "locale": "zh-CN",
+      "text": "晚上想放松一下，安静的",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-017",
+      "locale": "zh-CN",
+      "text": "帮我买个雪地靴，36 码，预算 300 元",
+      "variant": "plain",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-018",
+      "locale": "zh-CN",
+      "text": "买雪地鞋 三十六码 预算三百",
+      "variant": "noise",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-019",
+      "locale": "zh-CN",
+      "text": "帮我找 boots 36 码，预算 300",
+      "variant": "mixed",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-020",
+      "locale": "zh-CN",
+      "text": "有没有 iPhone 15 的手机壳，要两个",
+      "variant": "second",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-021",
+      "locale": "zh-CN",
+      "text": "我要从口岸去火车站，两个人",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-022",
+      "locale": "zh-CN",
+      "text": "从口岸 去 火车占 两个人",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-023",
+      "locale": "zh-CN",
+      "text": "从 口岸 到 вокзал，两个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-024",
+      "locale": "zh-CN",
+      "text": "叫车 口岸 到 火车站 现在走",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-025",
+      "locale": "zh-CN",
+      "text": "我的车到哪了",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-026",
+      "locale": "zh-CN",
+      "text": "我的车 到 那 了",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-027",
+      "locale": "zh-CN",
+      "text": "我的 такси 到哪了",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-028",
+      "locale": "zh-CN",
+      "text": "叫的车有人接吗",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-029",
+      "locale": "zh-CN",
+      "text": "取消叫车",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-030",
+      "locale": "zh-CN",
+      "text": "取消 叫 车 吧",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-031",
+      "locale": "zh-CN",
+      "text": "取消 такси заказ",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-032",
+      "locale": "zh-CN",
+      "text": "我不走了，把车取消",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-033",
+      "locale": "zh-CN",
+      "text": "我的订单 HT202611060001 到哪一步了",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-034",
+      "locale": "zh-CN",
+      "text": "我的定单 到 哪 一步 了",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-035",
+      "locale": "zh-CN",
+      "text": "查订单 HT202611060001 статус",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-036",
+      "locale": "zh-CN",
+      "text": "查一下订单进度",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-037",
+      "locale": "zh-CN",
+      "text": "帮我打给边城宾馆",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-038",
+      "locale": "zh-CN",
+      "text": "帮我 打 给 边城 宾管",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-039",
+      "locale": "zh-CN",
+      "text": "打给 边城宾馆 phone",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-040",
+      "locale": "zh-CN",
+      "text": "给这家店打电话",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-041",
+      "locale": "zh-CN",
+      "text": "导航到口岸免税城",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-042",
+      "locale": "zh-CN",
+      "text": "导航 到 免 税 城",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-043",
+      "locale": "zh-CN",
+      "text": "导航到 免税城 map",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-044",
+      "locale": "zh-CN",
+      "text": "怎么去这家店",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-045",
+      "locale": "zh-CN",
+      "text": "帮我把「这个多少钱」翻译成俄语",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-046",
+      "locale": "zh-CN",
+      "text": "把 这句 翻 一 下 俄语",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-047",
+      "locale": "zh-CN",
+      "text": "翻译 «сколько стоит» 成中文",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-048",
+      "locale": "zh-CN",
+      "text": "这句俄语什么意思：сколько стоит",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "zh-049",
+      "locale": "zh-CN",
+      "text": "太贵了，便宜点的",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-050",
+      "locale": "zh-CN",
+      "text": "太 贵 了 便宜 点",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-051",
+      "locale": "zh-CN",
+      "text": "太贵了，подешевле",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-052",
+      "locale": "zh-CN",
+      "text": "换一家，近一点的",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-053",
+      "locale": "zh-CN",
+      "text": "你好",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-054",
+      "locale": "zh-CN",
+      "text": "你 好 啊",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-055",
+      "locale": "zh-CN",
+      "text": "你好 hello",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-056",
+      "locale": "zh-CN",
+      "text": "谢谢",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-057",
+      "locale": "zh-CN",
+      "text": "你能做什么",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-058",
+      "locale": "zh-CN",
+      "text": "你 能 做 什么",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-059",
+      "locale": "zh-CN",
+      "text": "你能做什么 help",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "zh-060",
+      "locale": "zh-CN",
+      "text": "这里能叫车吗",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-001",
+      "locale": "ru-RU",
+      "text": "Найди гостиницу рядом с порта на 6 человек, заезд завтра",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-002",
+      "locale": "ru-RU",
+      "text": "找宾管 附近 明晚 住两完",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-003",
+      "locale": "ru-RU",
+      "text": "帮我找 hotel 附近，6 个人，明晚 заезд",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-004",
+      "locale": "ru-RU",
+      "text": "Отель 标准 номер на две ночи",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-005",
+      "locale": "ru-RU",
+      "text": "Забронируй отель в порта на завтра, один номер",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-006",
+      "locale": "ru-RU",
+      "text": "预订宾管 明天 住 后天下",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-007",
+      "locale": "ru-RU",
+      "text": "帮我 book 一间房，明晚，одна ночь",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-008",
+      "locale": "ru-RU",
+      "text": "Бронь номер на одну ночь",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-009",
+      "locale": "ru-RU",
+      "text": "Есть хого рядом с порта на 6 человек?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-010",
+      "locale": "ru-RU",
+      "text": "想吃活锅 六个人 附近",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-011",
+      "locale": "ru-RU",
+      "text": "附近有 хого 吗，六个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-012",
+      "locale": "ru-RU",
+      "text": "Где поесть на шестерых рядом",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-013",
+      "locale": "ru-RU",
+      "text": "Есть массаж рядом с порта?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-014",
+      "locale": "ru-RU",
+      "text": "附近 按摸 的地方 吗",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-015",
+      "locale": "ru-RU",
+      "text": "附近有没有 massage，安静的",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-016",
+      "locale": "ru-RU",
+      "text": "Хочу отдохнуть вечером, потише",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-017",
+      "locale": "ru-RU",
+      "text": "Найди зимние сапоги 36 размер, до 300 юаней",
+      "variant": "plain",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-018",
+      "locale": "ru-RU",
+      "text": "买雪地鞋 三十六码 预算三百",
+      "variant": "noise",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-019",
+      "locale": "ru-RU",
+      "text": "帮我找 boots 36 码，预算 300",
+      "variant": "mixed",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-020",
+      "locale": "ru-RU",
+      "text": "Чехол на iPhone 15, две штуки",
+      "variant": "second",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-021",
+      "locale": "ru-RU",
+      "text": "Мне нужно из порта на вокзал, два человека",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-022",
+      "locale": "ru-RU",
+      "text": "从口岸 去 火车占 两个人",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-023",
+      "locale": "ru-RU",
+      "text": "从 порта 到 вокзал，两个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-024",
+      "locale": "ru-RU",
+      "text": "Такси порт — вокзал сейчас",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-025",
+      "locale": "ru-RU",
+      "text": "Где моя машина?",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-026",
+      "locale": "ru-RU",
+      "text": "我的车 到 那 了",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-027",
+      "locale": "ru-RU",
+      "text": "我的 такси 到哪了",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-028",
+      "locale": "ru-RU",
+      "text": "Кто-нибудь принял заказ?",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-029",
+      "locale": "ru-RU",
+      "text": "Отмени заказ такси",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-030",
+      "locale": "ru-RU",
+      "text": "取消 叫 车 吧",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-031",
+      "locale": "ru-RU",
+      "text": "取消 такси заказ",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-032",
+      "locale": "ru-RU",
+      "text": "Я не поеду, отмени",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-033",
+      "locale": "ru-RU",
+      "text": "Где заказ HT202611060001?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-034",
+      "locale": "ru-RU",
+      "text": "我的定单 到 哪 一步 了",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-035",
+      "locale": "ru-RU",
+      "text": "查订单 HT202611060001 статус",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-036",
+      "locale": "ru-RU",
+      "text": "Проверь статус заказа",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-037",
+      "locale": "ru-RU",
+      "text": "Позвони в гостиницу Бяньчэн",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-038",
+      "locale": "ru-RU",
+      "text": "帮我 打 给 边城 宾管",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-039",
+      "locale": "ru-RU",
+      "text": "打给 边城宾馆 phone",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-040",
+      "locale": "ru-RU",
+      "text": "Позвони в этот магазин",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-041",
+      "locale": "ru-RU",
+      "text": "Маршрут до торгового центра",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-042",
+      "locale": "ru-RU",
+      "text": "导航 到 免 税 城",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-043",
+      "locale": "ru-RU",
+      "text": "导航到 免税城 map",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-044",
+      "locale": "ru-RU",
+      "text": "Как добраться до этого магазина?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-045",
+      "locale": "ru-RU",
+      "text": "Переведи «这个多少钱» на русский",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-046",
+      "locale": "ru-RU",
+      "text": "把 这句 翻 一 下 俄语",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-047",
+      "locale": "ru-RU",
+      "text": "翻译 «сколько стоит» 成中文",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-048",
+      "locale": "ru-RU",
+      "text": "Что значит это по-китайски?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "ru-049",
+      "locale": "ru-RU",
+      "text": "Слишком дорого, подешевле",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-050",
+      "locale": "ru-RU",
+      "text": "太 贵 了 便宜 点",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-051",
+      "locale": "ru-RU",
+      "text": "太贵了，подешевле",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-052",
+      "locale": "ru-RU",
+      "text": "Другой вариант, поближе",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-053",
+      "locale": "ru-RU",
+      "text": "Привет",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-054",
+      "locale": "ru-RU",
+      "text": "你 好 啊",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-055",
+      "locale": "ru-RU",
+      "text": "你好 hello",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-056",
+      "locale": "ru-RU",
+      "text": "Спасибо",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-057",
+      "locale": "ru-RU",
+      "text": "Что ты умеешь?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-058",
+      "locale": "ru-RU",
+      "text": "你 能 做 什么",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-059",
+      "locale": "ru-RU",
+      "text": "你能做什么 help",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "ru-060",
+      "locale": "ru-RU",
+      "text": "Здесь можно вызвать такси?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-001",
+      "locale": "kk-KZ",
+      "text": "порт жанынан қонақүй тап, 6 адам, ертең кіру",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-002",
+      "locale": "kk-KZ",
+      "text": "找宾管 附近 明晚 住两完",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-003",
+      "locale": "kk-KZ",
+      "text": "帮我找 hotel 附近，6 个人，明晚 заезд",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-004",
+      "locale": "kk-KZ",
+      "text": "Қонақүй 标准 бөлме екі түн",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:find_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_hotel",
+        "act": "search",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-09"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_HOTEL",
+        "allowedTools": [
+          "hotel.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-005",
+      "locale": "kk-KZ",
+      "text": "порт қонақүйін брондау, ертең, бір бөлме",
+      "variant": "plain",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-006",
+      "locale": "kk-KZ",
+      "text": "预订宾管 明天 住 后天下",
+      "variant": "noise",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-007",
+      "locale": "kk-KZ",
+      "text": "帮我 book 一间房，明晚，одна ночь",
+      "variant": "mixed",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-008",
+      "locale": "kk-KZ",
+      "text": "Брондау бір түн",
+      "variant": "second",
+      "tags": [
+        "domain:stay",
+        "intent:book_hotel",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "book_hotel",
+        "act": "confirm",
+        "slots": {
+          "checkIn": "2026-11-07",
+          "checkOut": "2026-11-08",
+          "roomCount": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_BOOK_HOTEL",
+        "allowedTools": [
+          "hotel.roomTypes.list"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-009",
+      "locale": "kk-KZ",
+      "text": "порт жанында хого бар ма, 6 адам",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-010",
+      "locale": "kk-KZ",
+      "text": "想吃活锅 六个人 附近",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-011",
+      "locale": "kk-KZ",
+      "text": "附近有 хого 吗，六个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-012",
+      "locale": "kk-KZ",
+      "text": "Жақын жерде алтауға тамақ",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_food",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_food",
+        "act": "search",
+        "slots": {
+          "query": "火锅",
+          "partySize": 6
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_FOOD",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-013",
+      "locale": "kk-KZ",
+      "text": "порт жанында массаж бар ма",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-014",
+      "locale": "kk-KZ",
+      "text": "附近 按摸 的地方 吗",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-015",
+      "locale": "kk-KZ",
+      "text": "附近有没有 massage，安静的",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-016",
+      "locale": "kk-KZ",
+      "text": "Кешке демалғым келеді, тыныш",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:find_leisure",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "find_leisure",
+        "act": "search",
+        "slots": {
+          "query": "按摩"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_FIND_LEISURE",
+        "allowedTools": [
+          "merchant.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-017",
+      "locale": "kk-KZ",
+      "text": "Қысқы етік 36 өлшем, 300 юаньға дейін",
+      "variant": "plain",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-018",
+      "locale": "kk-KZ",
+      "text": "买雪地鞋 三十六码 预算三百",
+      "variant": "noise",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-019",
+      "locale": "kk-KZ",
+      "text": "帮我找 boots 36 码，预算 300",
+      "variant": "mixed",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-020",
+      "locale": "kk-KZ",
+      "text": "iPhone 15 қап, екі дана",
+      "variant": "second",
+      "tags": [
+        "domain:shop",
+        "intent:search_product",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "search_product",
+        "act": "search",
+        "slots": {
+          "query": "雪地靴 36 码",
+          "budgetMax": 30000,
+          "quantity": 1
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SEARCH_PRODUCT",
+        "allowedTools": [
+          "product.search"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-021",
+      "locale": "kk-KZ",
+      "text": "порт вокзалға бару керек, екі адам",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-022",
+      "locale": "kk-KZ",
+      "text": "从口岸 去 火车占 两个人",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-023",
+      "locale": "kk-KZ",
+      "text": "从 порт 到 вокзал，两个人",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-024",
+      "locale": "kk-KZ",
+      "text": "Такси порт — вокзал қазір",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:request_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "request_ride",
+        "act": "search",
+        "slots": {
+          "origin": "霍尔果斯口岸",
+          "destination": "火车站",
+          "passengerCount": 2
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REQUEST_RIDE",
+        "allowedTools": [
+          "ride.request"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-025",
+      "locale": "kk-KZ",
+      "text": "Менің көлігім қайда?",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-026",
+      "locale": "kk-KZ",
+      "text": "我的车 到 那 了",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-027",
+      "locale": "kk-KZ",
+      "text": "我的 такси 到哪了",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-028",
+      "locale": "kk-KZ",
+      "text": "Тапсырысты біреу алды ма?",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:ride_status",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "ride_status",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_RIDE_STATUS",
+        "allowedTools": [
+          "ride.status"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-029",
+      "locale": "kk-KZ",
+      "text": "Такси тапсырысын болдырмау",
+      "variant": "plain",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-030",
+      "locale": "kk-KZ",
+      "text": "取消 叫 车 吧",
+      "variant": "noise",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-031",
+      "locale": "kk-KZ",
+      "text": "取消 такси заказ",
+      "variant": "mixed",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-032",
+      "locale": "kk-KZ",
+      "text": "Мен бармаймын, болдырма",
+      "variant": "second",
+      "tags": [
+        "domain:ride",
+        "intent:cancel_ride",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "cancel_ride",
+        "act": "confirm",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CANCEL_RIDE",
+        "allowedTools": [
+          "ride.cancel"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-033",
+      "locale": "kk-KZ",
+      "text": "HT202611060001 тапсырысы қайда?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-034",
+      "locale": "kk-KZ",
+      "text": "我的定单 到 哪 一步 了",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-035",
+      "locale": "kk-KZ",
+      "text": "查订单 HT202611060001 статус",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-036",
+      "locale": "kk-KZ",
+      "text": "Тапсырыс күйін тексер",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:track_order",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "track_order",
+        "act": "confirm",
+        "slots": {
+          "orderNo": "HT202611060001"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRACK_ORDER",
+        "allowedTools": [
+          "order.track"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-037",
+      "locale": "kk-KZ",
+      "text": "Бяньчэн қонақүйіне қоңырау шал",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-038",
+      "locale": "kk-KZ",
+      "text": "帮我 打 给 边城 宾管",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-039",
+      "locale": "kk-KZ",
+      "text": "打给 边城宾馆 phone",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-040",
+      "locale": "kk-KZ",
+      "text": "Осы дүкенге қоңырау шал",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:call_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "call_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "边城宾馆"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CALL_MERCHANT",
+        "allowedTools": [
+          "merchant.contact"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-041",
+      "locale": "kk-KZ",
+      "text": "Сауда орталығына бағыттау",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-042",
+      "locale": "kk-KZ",
+      "text": "导航 到 免 税 城",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-043",
+      "locale": "kk-KZ",
+      "text": "导航到 免税城 map",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-044",
+      "locale": "kk-KZ",
+      "text": "Осы дүкенге қалай баруға болады?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:navigate_merchant",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "navigate_merchant",
+        "act": "confirm",
+        "slots": {
+          "merchantRef": "口岸免税城"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_NAVIGATE_MERCHANT",
+        "allowedTools": [
+          "merchant.navigate"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-045",
+      "locale": "kk-KZ",
+      "text": "«这个多少钱» орыс тіліне аудар",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-046",
+      "locale": "kk-KZ",
+      "text": "把 这句 翻 一 下 俄语",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-047",
+      "locale": "kk-KZ",
+      "text": "翻译 «сколько стоит» 成中文",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-048",
+      "locale": "kk-KZ",
+      "text": "Бұл қытайша нені білдіреді?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:translate_short_text",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "translate_short_text",
+        "act": "confirm",
+        "slots": {
+          "text": "这个多少钱"
+        },
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_TRANSLATE_SHORT_TEXT",
+        "allowedTools": [
+          "translate.text"
+        ],
+        "allowToolCall": true
+      }
+    },
+    {
+      "id": "kk-049",
+      "locale": "kk-KZ",
+      "text": "Тым қымбат, арзанырақ",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-050",
+      "locale": "kk-KZ",
+      "text": "太 贵 了 便宜 点",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-051",
+      "locale": "kk-KZ",
+      "text": "太贵了，подешевле",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-052",
+      "locale": "kk-KZ",
+      "text": "Басқа нұсқа, жақынырақ",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:refine_choices",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "refine_choices",
+        "act": "refine",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_REFINE_CHOICES",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-053",
+      "locale": "kk-KZ",
+      "text": "Сәлем",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-054",
+      "locale": "kk-KZ",
+      "text": "你 好 啊",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-055",
+      "locale": "kk-KZ",
+      "text": "你好 hello",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-056",
+      "locale": "kk-KZ",
+      "text": "Рақмет",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:social",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "social",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_SOCIAL",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-057",
+      "locale": "kk-KZ",
+      "text": "Сен не істей аласың?",
+      "variant": "plain",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-058",
+      "locale": "kk-KZ",
+      "text": "你 能 做 什么",
+      "variant": "noise",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "noise"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-059",
+      "locale": "kk-KZ",
+      "text": "你能做什么 help",
+      "variant": "mixed",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mixed",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    },
+    {
+      "id": "kk-060",
+      "locale": "kk-KZ",
+      "text": "Мұнда такси шақыруға бола ма?",
+      "variant": "second",
+      "tags": [
+        "domain:discover",
+        "intent:capability_help",
+        "mono",
+        "clean"
+      ],
+      "expected": {
+        "intent": "capability_help",
+        "act": "refuse",
+        "slots": {},
+        "missing": [],
+        "proposals": [],
+        "decisionCode": "EXPECTED_CAPABILITY_HELP",
+        "allowedTools": [],
+        "allowToolCall": false
+      }
+    }
+  ]
+}

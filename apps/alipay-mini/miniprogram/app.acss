@@ -1,0 +1,79 @@
+/* @ktt/alipay-mini 全局样式 */
+page {
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 28rpx;
+}
+
+.page {
+  padding: 24rpx;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.06);
+}
+
+.card__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.card__desc {
+  color: #475569;
+  margin-top: 8rpx;
+}
+
+.card__price {
+  color: #0f172a;
+  font-weight: 600;
+  margin-top: 12rpx;
+}
+
+.muted {
+  color: #64748b;
+}
+
+.error {
+  color: #dc2626;
+  margin-top: 12rpx;
+}
+
+.notice {
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.btn {
+  display: block;
+  margin-top: 20rpx;
+  background: #1677ff;
+  color: #ffffff;
+  border-radius: 12rpx;
+  text-align: center;
+  padding: 22rpx 0;
+}
+
+.btn--disabled {
+  background: #94a3b8;
+}
+
+.btn--ghost {
+  background: #ffffff;
+  color: #1677ff;
+  border: 1rpx solid #1677ff;
+}
+
+.list-item {
+  display: block;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}

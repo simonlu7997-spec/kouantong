@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "description": "口岸通商品检索三语评测夹具（zh-CN / ru-RU / kk-KZ）。口径沿用 eval:intents：夹具自带阈值，离线确定性运行，无外网依赖；query 的 expectedProductIds 命中前 5 即算 Recall@5 命中。",
+  "thresholds": {
+    "recallAt5": 0.8
+  },
+  "products": [
+    {
+      "id": "p1",
+      "categoryId": "eval-retrieval",
+      "titleZh": "不锈钢真空保温杯",
+      "titles": {
+        "ru-RU": "Термос из нержавеющей стали вакуумный",
+        "kk-KZ": "Тот баспайтын болаттан жасалған вакуумдық термос"
+      }
+    },
+    {
+      "id": "p2",
+      "categoryId": "eval-retrieval",
+      "titleZh": "新疆和田大枣",
+      "titles": {
+        "ru-RU": "Финики из Хотана крупные",
+        "kk-KZ": "Хотан құрмасы ірі"
+      }
+    },
+    {
+      "id": "p3",
+      "categoryId": "eval-retrieval",
+      "titleZh": "羊毛围巾",
+      "titles": {
+        "ru-RU": "Шерстяной шарф тёплый",
+        "kk-KZ": "Жүннен жасалған жылы шарф"
+      }
+    },
+    {
+      "id": "p4",
+      "categoryId": "eval-retrieval",
+      "titleZh": "便携充电宝 20000mAh",
+      "titles": {
+        "ru-RU": "Портативный повербанк 20000mAh",
+        "kk-KZ": "Портативті қуат банкі 20000mAh"
+      }
+    },
+    {
+      "id": "p5",
+      "categoryId": "eval-retrieval",
+      "titleZh": "哈萨克刺绣毡帽",
+      "titles": {
+        "ru-RU": "Казахская вышитая войлочная шапка",
+        "kk-KZ": "Қазақ кестеленген киіз бөрік"
+      }
+    },
+    {
+      "id": "p6",
+      "categoryId": "eval-retrieval",
+      "titleZh": "手工真皮钱包",
+      "titles": {
+        "ru-RU": "Кожаный кошелёк ручной работы",
+        "kk-KZ": "Қолдан жасалған былғары әмиян"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "id": "zh-1",
+      "locale": "zh-CN",
+      "text": "真空保温杯",
+      "expectedProductId": "p1"
+    },
+    {
+      "id": "zh-2",
+      "locale": "zh-CN",
+      "text": "和田大枣",
+      "expectedProductId": "p2"
+    },
+    {
+      "id": "zh-3",
+      "locale": "zh-CN",
+      "text": "羊毛围巾",
+      "expectedProductId": "p3"
+    },
+    {
+      "id": "ru-1",
+      "locale": "ru-RU",
+      "text": "термос вакуумный",
+      "expectedProductId": "p1"
+    },
+    {
+      "id": "ru-2",
+      "locale": "ru-RU",
+      "text": "финики Хотан",
+      "expectedProductId": "p2"
+    },
+    {
+      "id": "ru-3",
+      "locale": "ru-RU",
+      "text": "шерстяной шарф",
+      "expectedProductId": "p3"
+    },
+    {
+      "id": "kk-1",
+      "locale": "kk-KZ",
+      "text": "вакуумдық термос",
+      "expectedProductId": "p1"
+    },
+    {
+      "id": "kk-2",
+      "locale": "kk-KZ",
+      "text": "Хотан құрма",
+      "expectedProductId": "p2"
+    },
+    {
+      "id": "kk-3",
+      "locale": "kk-KZ",
+      "text": "жүннен шарф",
+      "expectedProductId": "p3"
+    },
+    {
+      "id": "kk-4",
+      "locale": "kk-KZ",
+      "text": "портативті қуат банкі",
+      "expectedProductId": "p4"
+    }
+  ]
+}

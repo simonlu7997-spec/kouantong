@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  版本化服务单元模板（审查 P2-10）：由 scripts/install-launchd.sh 渲染绝对路径后安装。
+  启动顺序：api -> h5 -> worker -> tunnel -> backup。
+  API 单元不内嵌后台消费者（WORKER_ENABLED=false）；消费者由 com.kouantong.worker 独立进程承担，
+  二者经 WORKER_HEARTBEAT_FILE 共享心跳（API 就绪探针读取同一文件）。
+  占位符：{{NODE}} {{ROOT}} {{LOG_DIR}}
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.kouantong.api</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>{{NODE}}</string>
+        <string>--no-warnings</string>
+        <string>src/index.ts</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>{{ROOT}}/apps/api</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>WORKER_ENABLED</key>
+        <string>false</string>
+        <key>WORKER_HEARTBEAT_FILE</key>
+        <string>{{LOG_DIR}}/worker-heartbeat.json</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>{{LOG_DIR}}/api-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>{{LOG_DIR}}/api-launchd.log</string>
+</dict>
+</plist>

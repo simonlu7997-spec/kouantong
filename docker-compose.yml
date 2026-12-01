@@ -1,0 +1,112 @@
+# 口岸通 (Kouantong) 本地基础设施 —— ARCH_SPEC §2.1 / §5 / Task 3
+#
+# 常驻服务预算（最多 4 个）：postgres（本文件）、api、embedding-worker、cloudflared。
+# 镜像策略：生产路径固定 digest，禁止滚动 tag；升级 = 显式改动本文件（见 infra/docker/postgres/README.md）。
+# 磁盘纪律：主机可用磁盘有限，postgres 数据卷预算 3GB；容器日志与 WAL 均已设上限。
+name: kouantong
+
+services:
+  postgres:
+    # PostgreSQL 16 + pgvector 0.8.x
+    # digest 于 Task 3（2026-10-08）固定；升级必须显式改动本行并重跑验收命令
+    # RepoDigest 来源: docker inspect --format='{{index .RepoDigests 0}}' pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+    container_name: kouantong-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kouantong
+      POSTGRES_PASSWORD: kouantong
+      POSTGRES_DB: kouantong
+      # 独立子目录：便于挂载、备份与未来切换数据目录
+      PGDATA: /var/lib/postgresql/data/pgdata
+    # 只绑定回环地址，禁止把 5432 暴露到局域网
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - kouantong-pgdata:/var/lib/postgresql/data
+      # 仅在数据目录为空（首次初始化）时执行：创建 vector / pgcrypto / citext 扩展
+      - ./infra/docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    command:
+      - postgres
+      # ── 内存与磁盘上限（对应 ARCH_SPEC §2.1 的 3GB 数据/内存预算）──
+      - -c
+      - max_wal_size=1GB
+      - -c
+      - min_wal_size=256MB
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - temp_file_limit=256MB
+      - -c
+      - max_connections=50
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - timezone=Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kouantong -d kouantong"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    shm_size: 256mb
+    # 容器日志轮转，避免 json-file 无限增长
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # 内存硬上限（compose v2 本地模式生效）
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  # ── BGE-M3 向量服务（Task 14；CPU，非默认启动：docker compose --profile embedding up -d embedding）──
+  # 模型只读挂载宿主目录（ModelScope 按 SHA256 固定，见 infra/docker/embedding/model-manifest.sha256），
+  # 不打包进镜像；禁止 GPU 变体。端口仅绑定回环 127.0.0.1:8081（与 EMBEDDING_BASE_URL 一致）。
+  embedding:
+    profiles: ["embedding"]
+    build:
+      context: ./infra/docker/embedding
+      dockerfile: Dockerfile
+    image: kouantong-embedding:local
+    container_name: kouantong-embedding
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - ./infra/docker/embedding/models:/models:ro
+    environment:
+      EMBEDDING_MODEL_NAME: BAAI/bge-m3
+      EMBEDDING_MODEL_PATH: /models/bge-m3
+      EMBEDDING_DIM: "1024"
+      EMBEDDING_MAX_LENGTH: "512"
+      EMBEDDING_MAX_BATCH: "64"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8081/health',timeout=3).status==200 else 1)"
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
+    deploy:
+      resources:
+        limits:
+          memory: 4g
+
+volumes:
+  kouantong-pgdata:
+    name: kouantong-pgdata

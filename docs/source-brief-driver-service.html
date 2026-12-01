@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>边小二 · 中亚司机口岸服务作战页</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231a4d3a'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23c9a961' font-family='serif' font-weight='700'>丝</text></svg>">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+<style>
+:root{
+  --ink:#1c1c1c; --ink-2:#3a3a3a; --ink-3:#6b6b6b;
+  --paper:#faf8f4; --paper-2:#f2ede3; --line:#d9d2c3;
+  --brand:#1a4d3a; --brand-2:#2d6b52; --gold:#c9a961; --gold-2:#a88845;
+  --red:#b5443a; --bg-card:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.7;font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:'Noto Serif SC',serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg,#0f2e22 0%,#1a4d3a 55%,#2d6b52 100%);
+  color:#f5efe0;padding:64px 0 60px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(201,169,97,.18) 0%, transparent 45%),
+    radial-gradient(circle at 8% 90%, rgba(201,169,97,.10) 0%, transparent 40%);
+  pointer-events:none;
+}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{
+  display:inline-block;letter-spacing:.25em;font-size:12px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:16px;border-left:2px solid var(--gold);padding-left:12px;
+}
+h1.title{font-family:'Noto Serif SC',serif;font-weight:900;font-size:40px;line-height:1.3;letter-spacing:.02em;margin-bottom:16px}
+h1.title em{color:var(--gold);font-style:normal}
+.hero .sub{font-size:16px;color:#d8cfb8;max-width:820px;line-height:1.8}
+.hero .sub b{color:#f5efe0;font-weight:500}
+
+/* 数字条 */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;
+}
+.kpi{
+  background:rgba(255,255,255,.06);border:1px solid rgba(245,239,224,.22);
+  padding:16px 18px;backdrop-filter:blur(2px);
+}
+.kpi .n{font-family:'Noto Serif SC',serif;font-size:26px;font-weight:900;color:#f5efe0;line-height:1.2}
+.kpi .n small{font-size:13px;font-weight:500;color:var(--gold)}
+.kpi .t{font-size:12px;color:#b8ad8f;margin-top:4px}
+
+/* SECTION */
+section{padding:54px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:none}
+.sec-head{margin-bottom:28px}
+.sec-num{font-family:'Noto Serif SC',serif;font-size:12px;color:var(--gold-2);letter-spacing:.3em;margin-bottom:8px}
+h2{font-family:'Noto Serif SC',serif;font-weight:700;font-size:28px;color:var(--brand);line-height:1.3}
+.sec-lead{margin-top:12px;font-size:15px;color:var(--ink-3);max-width:860px}
+h3{font-family:'Noto Serif SC',serif;font-weight:700;font-size:18px;color:var(--ink);margin:26px 0 10px}
+p{margin-bottom:12px;color:var(--ink-2)}
+.muted{color:var(--ink-3);font-size:12.5px}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;background:var(--bg-card);font-size:13.5px;table-layout:fixed;margin:18px 0}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--brand);color:#f5efe0;font-weight:500;font-size:13px;letter-spacing:.03em}
+tbody tr:hover{background:#faf6ec}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:2px;font-weight:600;letter-spacing:.05em}
+.p0{background:var(--red);color:#fff}
+.p1{background:var(--gold);color:#fff}
+.p2{background:var(--brand);color:#fff}
+.src{display:block;font-size:11px;color:var(--ink-3);margin-top:4px;word-break:break-all}
+
+/* 时间轴 */
+.timeline{margin-top:22px}
+.tl-row{display:grid;grid-template-columns:110px 40px 1fr;gap:0;align-items:stretch}
+.tl-time{text-align:right;padding:16px 12px 16px 0;font-family:'Noto Serif SC',serif;color:var(--gold-2);font-weight:700;font-size:14px}
+.tl-axis{position:relative;display:flex;justify-content:center}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--brand);border:3px solid var(--gold);margin-top:20px;z-index:1}
+.tl-line{position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.tl-content{padding:12px 0 26px 22px}
+.tl-content .card{background:var(--bg-card);border:1px solid var(--line);padding:16px 20px}
+.tl-content h4{font-family:'Noto Serif SC',serif;font-size:16px;color:var(--brand);margin-bottom:6px}
+.tl-content .meta{font-size:12px;color:var(--ink-3);margin-bottom:8px}
+.tl-content ul{margin:4px 0 0 18px;font-size:13.5px;color:var(--ink-2)}
+.tl-content ul li{margin-bottom:3px}
+
+/* 提示框 */
+.callout{background:#f4f9f6;border-left:4px solid var(--brand);padding:14px 18px;margin:18px 0;font-size:14px;color:var(--ink-2)}
+.callout.warn{background:#fdf2ef;border-left-color:var(--red)}
+.callout.gold{background:#fbf6ea;border-left-color:var(--gold)}
+.callout b{color:var(--ink)}
+
+/* 双栏 / 三栏 */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.three-col .c{background:var(--bg-card);border:1px solid var(--line);padding:18px 20px}
+.three-col h4{font-size:14.5px;color:var(--ink);margin-bottom:6px;font-weight:700}
+.three-col p{font-size:13px;color:var(--ink-3);margin:0;line-height:1.65}
+
+/* 图表 */
+.chart{width:100%;height:320px;margin-top:16px}
+
+/* 页脚 */
+footer{background:#0f2e22;color:#b8ad8f;padding:40px 0;margin-top:36px;font-size:12.5px}
+footer h4{color:#f5efe0;font-family:'Noto Serif SC',serif;margin-bottom:10px;font-size:14px}
+footer a{color:var(--gold);text-decoration:none;word-break:break-all}
+footer p{font-size:12.5px;color:#8a8069}
+
+/* 响应式 */
+@media (max-width:900px){
+  .wrap{padding:0 18px}
+  h1.title{font-size:29px}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr}
+  .tl-row{grid-template-columns:84px 28px 1fr}
+  table,td,th{font-size:14px}
+  .src{font-size:12px}
+  /* 供给清单表：移动端转卡片式 */
+  table.cardify thead{display:none}
+  table.cardify, table.cardify tbody, table.cardify tr, table.cardify td{display:block;width:100%}
+  table.cardify tr{background:var(--bg-card);border:1px solid var(--line);margin-bottom:12px;padding:10px 14px}
+  table.cardify td{border-bottom:1px dashed var(--line);padding:8px 0 8px 0;position:relative;padding-left:86px;min-height:24px}
+  table.cardify td:last-child{border-bottom:none}
+  table.cardify td::before{
+    content:attr(data-label);position:absolute;left:0;top:8px;
+    font-size:12px;color:var(--ink-3);font-weight:500;width:80px;flex:none;
+  }
+}
+@media (max-width:560px){
+  .kpi .n{font-size:21px}
+  h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">KHORGOS CROSS-BORDER SERVICE PLAN · 2026 Q4</div>
+    <h1 class="title serif">边小二 · 霍尔果斯中亚司机 <em>口岸服务作战页</em></h1>
+    <p class="sub">
+      面向入境中亚司机（日在境存量 ≈4,200–4,900 人）的 <b>AI Native 住宿 + 购物代搜 + 餐饮休闲</b> 业务平台：
+      <b>对话即服务</b>——司机开口说需求，AI 完成理解、澄清、编排、履约、学习全链路。
+      一页看清：总盘子 → 业务架构 → AI Native 设计 → 四业务设计 → 协同 → 数据沉淀 → 技术底座 → 首月计划 → 风险红线。
+    </p>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="n">4.2k–4.9k<small> 人/天</small></div><div class="t">境外人群日在境存量（司机≈3,500 + 贸易商/游客）</div></div>
+      <div class="kpi"><div class="n">≈3,500<small> 人</small></div><div class="t">中亚货运司机在境存量（470–500 新入境/天 × 停 7–10 天）</div></div>
+      <div class="kpi"><div class="n">≈1,200<small> 万/月</small></div><div class="t">境外人群月消费盘子（估算中位 1,000–1,400）</div></div>
+      <div class="kpi"><div class="n">5–8<small> 万/月</small></div><div class="t">小团队平台运营成本</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 1 总盘子 ===== -->
+<section id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 / MARKET · 总盘子</div>
+      <h2>总盘子：境外人群日在境 4,200–4,900 人，月消费约 1,000–1,400 万</h2>
+      <p class="sec-lead">
+        目标人群是"司机 + 贸易商 + 游客"，口径用<b>日在境存量</b>（停留多少天，就有多少人同时在口岸消费）
+        而非"新进入/天"。官方车流数据是流量增长确定性的锚，人群盘子按"新进入 × 停留天数"测算如下。
+      </p>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:24%"><col style="width:15%"><col style="width:12%"><col style="width:16%"><col style="width:10%"><col style="width:23%"></colgroup>
+      <thead><tr><th>人群</th><th>新进入/天</th><th>平均停留</th><th>日在境存量（估算）</th><th>计入</th><th>关键依据 / 备注</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="人群"><b>外籍货运卡车司机</b></td>
+          <td data-label="新进入/天">约 470–500 人</td>
+          <td data-label="平均停留">7–10 天</td>
+          <td data-label="日在境存量">约 3,500 人</td>
+          <td data-label="计入"><span class="badge p0">计入</span></td>
+          <td data-label="依据">官方货运车辆 22.88 万辆次（1–8 月）→ 日均约 940 辆次，出入境各半后约 470 辆；停留天数来自泉洲国际大酒店对中亚司机客群的直接观察</td>
+        </tr>
+        <tr>
+          <td data-label="人群"><b>非司机外国人</b><br>（贸易商 / 游客等）</td>
+          <td data-label="新进入/天">约 700 人</td>
+          <td data-label="平均停留">约 1–2 天</td>
+          <td data-label="日在境存量">约 700–1,400 人</td>
+          <td data-label="计入"><span class="badge p0">计入</span></td>
+          <td data-label="依据">海关口径前 8 月 78.1 万人次 → 日均约 3,200 人次；按外国籍占比约 44% 估算，除以 2 后约 700 人新入境/天</td>
+        </tr>
+        <tr>
+          <td data-label="人群"><b>商品车"摆渡人"</b></td>
+          <td data-label="新进入/天">—</td>
+          <td data-label="平均停留">当天往返</td>
+          <td data-label="日在境存量">不计入</td>
+          <td data-label="计入"><span class="badge p1">不计</span></td>
+          <td data-label="依据">以中国公民为主（中哈免签后大量中国司机加入），不构成境内消费场景</td>
+        </tr>
+        <tr>
+          <td data-label="人群"><b>合作中心内外国人</b></td>
+          <td data-label="新进入/天">—</td>
+          <td data-label="平均停留">—</td>
+          <td data-label="日在境存量">不计入</td>
+          <td data-label="计入"><span class="badge p1">不计</span></td>
+          <td data-label="依据">"境内关外"管理，活动范围限于 5.6 平方公里封闭区，不进入市区，消费场景与边小二定位不匹配</td>
+        </tr>
+        <tr>
+          <td data-label="人群"><b>口岸配套外籍从业人员</b></td>
+          <td data-label="新进入/天">—</td>
+          <td data-label="平均停留">—</td>
+          <td data-label="日在境存量">不计入</td>
+          <td data-label="计入"><span class="badge p1">不计</span></td>
+          <td data-label="依据">占配套从业人员比例极低，且主要分布在合作中心封闭区内</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout gold">
+      <b>盘子结论：</b>境外人群合计日在境存量约 <b style="color:#1a4d3a">4,200–4,900 人/天</b>
+      （外籍司机 ≈3,500 + 非司机外国人 700–1,400）。按司机人均 80–100 元/天、贸易商/游客人均 60–80 元/天估算，
+      月消费盘子约 <b style="color:#1a4d3a">1,000–1,400 万</b>（中位 ≈1,200 万：餐饮 ≈550、住宿 ≈335、车辆服务 ≈160、休闲娱乐 ≈185）。
+      平台月成本只需 5–8 万——捕获 1% 即打平，5% 即盈利。真正要盯的不是"够不够"，而是"能不能触达"。
+    </div>
+
+    <div class="callout warn">
+      <b>模型标注（哪些是查证、哪些是估算）：</b>
+      ① 车流量 22.88 万辆次、海关 78.1 万人次 = 官方已查证；
+      ② <b style="color:#b5443a">"出入境各半"假设、"单人驾驶为主"假设、外籍占比 44%</b> = 推算，需首月实地核；
+      ③ 司机停留 7–10 天 = 泉洲酒店观察（单一来源）；贸易商/游客停留 1–2 天 = 推断区间；
+      ④ 人均客单价 = 估算，上线后以真实埋点校准。
+    </div>
+
+    <div id="chart-market" class="chart"></div>
+    <p class="muted">口径说明：按日在境存量 4,200–4,900 人、分人群估算客单价测算，均为估算值，用于方向判断；上线后以真实埋点校准。</p>
+  </div>
+</section>
+
+<!-- ===== 2 业务架构总览 ===== -->
+<section id="arch">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 / ARCHITECTURE</div>
+      <h2>业务架构：三个方向、一个入口、递进变现</h2>
+      <p class="sec-lead">
+        住宿、购物代搜、餐饮 + 休闲娱乐共享同一个入口（H5 + 支付宝小程序）、同一套多语言 AI 能力、
+        同一批合作商家的落地网络，但在交易深度上形成清晰递进——<b>住宿跑通闭环、代搜做出差异、餐饮休闲留住用户</b>。
+      </p>
+    </div>
+
+    <div class="three-col">
+      <div class="c">
+        <h4>① 住宿 · 现金流基石</h4>
+        <p>唯一能在首月形成完整交易闭环的品类。通过支付宝分账实现佣金自动抽取，司机先订房、平台后抽佣。</p>
+      </div>
+      <div class="c">
+        <h4>② 购物代搜 · 差异化钩子</h4>
+        <p>解决司机在口岸买不到商品的真实痛点（前台代搜场景已被验证）。强化宾馆与平台的绑定关系，不碰商品不碰物流。</p>
+      </div>
+      <div class="c">
+        <h4>③ 餐饮 + 休闲娱乐 · 留存与复购引擎</h4>
+        <p>低门槛、高频次的日常消费：吃饭是每天刚需，休闲填满通关/配货间隙。以订阅费 + 线索费 + 广告位形成轻量级持续收入。</p>
+      </div>
+    </div>
+
+    <div class="callout gold">
+      <b>协同逻辑：</b>住宿锁定司机的<b style="color:#1a4d3a">物理停留</b>，购物代搜锁定司机的<b style="color:#1a4d3a">信息依赖</b>，
+      餐饮 + 休闲娱乐锁定司机的<b style="color:#1a4d3a">日常打开习惯</b>。三者叠加，平台从"司机来口岸才想起的工具"
+      升级为"司机在口岸期间离不开的日常入口"。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3 AI Native 产品形态 ===== -->
+<section id="ainative">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 / AI-NATIVE · 产品形态</div>
+      <h2>AI Native 产品形态：对话即服务，记忆是核心资产</h2>
+      <p class="sec-lead">
+        AI 不是功能模块，而是<b>主交互范式</b>：司机开口说需求，AI 完成理解、澄清、编排、履约、学习全链路。
+        区别于"AI 增强"（菜单 + 搜索 + AI 翻译/检索——人主导流程、AI 做单点），
+        <b>AI Native 由 AI 主导流程，司机只做三件事：开口、确认、拿结果</b>。
+      </p>
+    </div>
+
+    <h3>五根设计支柱</h3>
+    <table class="cardify">
+      <colgroup><col style="width:22%"><col style="width:44%"><col style="width:34%"></colgroup>
+      <thead><tr><th>支柱</th><th>司机视角</th><th>技术本质</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="支柱"><b>① 首页即对话</b></td>
+          <td data-label="司机视角">打开是对话入口 + 一句多语问候"今天需要什么？"，不是功能 tab；AI 缺信息就反问，最后给 3 个选项</td>
+          <td data-label="技术本质">意图识别 + 多轮澄清；保留"3 选 1"决策权在司机——把决定成本从 20 选 1 降到 3 选 1</td>
+        </tr>
+        <tr>
+          <td data-label="支柱"><b>② 语音优先</b></td>
+          <td data-label="司机视角">驾驶 / 装卸 / 排队间隙说话即可：哈 / 俄语音 → AI → 哈 / 俄播报</td>
+          <td data-label="技术本质">云 ASR + TTS（H5 用 Web Speech，小程序用录音）；<b style="color:#b5443a">ASR 可用性是最大不确定项，第 1 周实测</b>，不过则退"快捷短语胶囊 + 打字"兜底</td>
+        </tr>
+        <tr>
+          <td data-label="支柱"><b>③ AI 有记忆</b></td>
+          <td data-label="司机视角">第二次来，AI 记得他的线路、车型、偏好，说"还是老样子"就能执行</td>
+          <td data-label="技术本质">分级画像（A 中国号 / B 哈国号 / C visitor_id）；<b>数据沉淀的出口是对话</b>——不是分析报告，而是下次开口 AI 更准</td>
+        </tr>
+        <tr>
+          <td data-label="支柱"><b>④ AI 调度供给侧</b></td>
+          <td data-label="司机视角">订了房 → AI 自动推附近清真餐厅和台球室 → 入住后主动问"要帮您搜配件吗"</td>
+          <td data-label="技术本质">房态结构化、代搜派单、餐饮排队反馈由 AI 编排；三业务是一个连续服务流而非三个模块</td>
+        </tr>
+        <tr>
+          <td data-label="支柱"><b>⑤ 多语言是母语</b></td>
+          <td data-label="司机视角">哈语直接说，不需要"翻译"这一步</td>
+          <td data-label="技术本质">哈语是第一输入语言而非待翻译语言；商家端中文是同一 AI 推理的不同投影，翻译只是副产品</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>一次服务闭环（对话范式）</h3>
+    <div class="callout gold">
+      <b>司机一句话 → AI 澄清缺的信息 → 返回 3 选 1（卡片含电话 / 地址 / 停车 / 价格）→ 一键打电话或支付履约 → AI 记录偏好（下次更快）。</b>
+      五通道（H5 / 支付宝小程序 / 短信 / 电话 / 微信小程序）共用同一个 Agent——前端只是壳，对话 API 是一件事。
+    </div>
+
+    <h3>分阶段演进（AI Native 是设计终点，不是首月交付标准）</h3>
+    <div class="three-col">
+      <div class="c">
+        <h4>Phase 0 · 第 1 周</h4>
+        <p><b>窄意图立范式：</b>支持 6–8 个高频意图（找住宿 / 找吃的 / 找台球 / 代搜 / 翻译 / 打电话），规则 + 小模型实现，准确率目标 95%+。主页已是对话范式（内部是"聪明的表单"），压成本、不乱答。</p>
+      </div>
+      <div class="c">
+        <h4>Phase 1 · 1–3 月</h4>
+        <p><b>Agent 开放：</b>自由对话 + 工具调用（Function Call），AI 自动澄清、自动编排业务工具，司机自由度打开。</p>
+      </div>
+      <div class="c">
+        <h4>Phase 2 · 3–6 月</h4>
+        <p><b>记忆与主动服务：</b>画像记忆上线，AI 主动问候、个性化推荐、订单跟踪——数据飞轮闭环在这里兑现。</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <b>硬原则：AI 不确定就降级。</b>转人工或给最小安全选项，绝不硬答——一次推荐满房的宾馆，司机对 AI 的信任就归零；
+      对数字化水平低的客群，答错一次的代价远高于答慢一次。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 住宿业务 ===== -->
+<section id="stay">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 / STAY · 现金牛</div>
+      <h2>住宿业务：唯一能首月跑通闭环的品类</h2>
+      <p class="sec-lead">
+        霍尔果斯已形成以泉洲国际大酒店为核心的"中亚司机住宿商圈"，客源高度稳定、不分淡旺季，
+        但宾馆获客仍靠口口相传和地推——平台的价值切入点是<b>可规模化的多语言获客渠道 + 标准化服务工具</b>。
+      </p>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:30%"><col style="width:38%"><col style="width:32%"></colgroup>
+      <thead><tr><th>商圈事实（已查证）</th><th>数值</th><th>对边小二意味着什么</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="商圈事实"><b>泉洲国际大酒店</b></td>
+          <td data-label="数值">2024.09 开业，175 间客房几乎每天被中亚司机包揽；日接待稳定 300–400 人、入住率逾 80%<span class="src">来源：新华网新疆频道 / 可克达拉市官网，2025-07</span></td>
+          <td data-label="意味着">核心锚点宾馆：有哈萨克语员工与司机服务经验，首月签约第一优先</td>
+        </tr>
+        <tr>
+          <td data-label="商圈事实"><b>六十二团住宿供给</b></td>
+          <td data-label="数值">酒店增至 23 家；金桥社区 5 家国际酒店；2026 上半年接待国外游客 5.7 万人次、同比 +375%<span class="src">来源：新华网新疆频道 / 可克达拉市官网，2025-07</span></td>
+          <td data-label="意味着">供给端充足且持续增长，缺的是"多语言获客"，平台补的正是这一环</td>
+        </tr>
+        <tr>
+          <td data-label="商圈事实"><b>客源稳定性</b></td>
+          <td data-label="数值">中哈免签落地后，中亚司机停留 7–10 天；泉洲开业初期靠走访口岸国际物流企业 + 接驳服务积累首批客源<span class="src">来源：当地报道（用户调研）</span></td>
+          <td data-label="意味着">现有获客模式（口口相传/地推走访）不可规模化复制——正是平台的机会</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>交易闭环设计</h3>
+    <table class="cardify">
+      <colgroup><col style="width:20%"><col style="width:45%"><col style="width:35%"></colgroup>
+      <thead><tr><th>环节</th><th>设计</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="环节"><b>信息展示</b></td>
+          <td data-label="设计">H5 / 支付宝小程序查看宾馆：多语言房源介绍、实时房态、价格、设施标签（停车场/可停半挂/24h 热水）</td>
+          <td data-label="备注">三语房态由宾馆通过"商家微信群"每日更新</td>
+        </tr>
+        <tr>
+          <td data-label="环节"><b>预订与支付</b></td>
+          <td data-label="设计">选入住日期 + 房型 → 在线支付房费；支付宝小程序支持酒店类目<b>商家分账</b>：资金直达宾馆账户，平台佣金按预设规则自动划转，平台不直接持有和流转用户资金</td>
+          <td data-label="备注">合规风险最低；<b>平台佣金建议 5%–8%</b></td>
+        </tr>
+        <tr>
+          <td data-label="环节"><b>押金场景</b></td>
+          <td data-label="设计">使用支付宝<b>预授权支付</b>：消费前冻结押金，按实际消费扣除、剩余解冻返还；预授权阶段免费，转支付阶段费率约 0.6%–1%<span class="src">费率以支付宝签约时为准</span></td>
+          <td data-label="备注">解决司机押金/房损场景</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout gold">
+      <b>首月落地路径：不建议自建预订系统。</b>先用"平台展示 + 人工确认 + 在线支付"跑通流程：
+      司机小程序提交入住需求 → 平台客服联系宾馆确认房态 → 司机扫码支付 → 平台记录订单。
+      同时交付"多语言房态看板"（商家微信群每日更新），解决宾馆无法用俄/哈语与司机沟通的痛点。
+      首月签约 <b style="color:#1a4d3a">3–5 家核心宾馆</b>（优先泉洲及周边国际酒店），以"免费引流 + 佣金分成"启动，
+      验证司机是否愿意通过平台预订、宾馆是否配合房态更新。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 购物代搜 ===== -->
+<section id="search">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">05 / SHOP-SEARCH · 钩子</div>
+      <h2>购物代搜：平台不碰商品不碰物流，做"代搜服务商"</h2>
+      <p class="sec-lead">
+        中亚司机让宾馆前台在淘宝、京东帮搜商品、寄到宾馆、司机付前台服务费——<b>这个场景已在口岸真实发生</b>。
+        平台不建代购盘，而是把"前台个人行为"升级为"宾馆标准化增值服务"：
+        <b>三语 AI 翻译 + 商品池 API 检索 + 宾馆前台订单协调</b>。
+      </p>
+    </div>
+
+    <h3>核心流程（司机先付款，锁定交易）</h3>
+    <table class="cardify">
+      <colgroup><col style="width:22%"><col style="width:58%"><col style="width:20%"></colgroup>
+      <thead><tr><th>步骤</th><th>动作</th><th>关键点</th></tr></thead>
+      <tbody>
+        <tr><td data-label="步骤">① 描述</td><td data-label="动作">司机用俄/哈语描述需求（"半挂车 13 米雨布，加厚"）</td><td data-label="关键点">多语言输入</td></tr>
+        <tr><td data-label="步骤">② 检索</td><td data-label="动作">AI 翻译成中文 → 平台商品池检索 → 返回 3–5 个商品选项</td><td data-label="关键点">查自建池，不实时调 API</td></tr>
+        <tr><td data-label="步骤">③ 支付</td><td data-label="动作">司机选定 → 支付<b>商品价格 + 10% 服务费</b></td><td data-label="关键点">先付款，消除宾馆垫资顾虑</td></tr>
+        <tr><td data-label="步骤">④ 推单</td><td data-label="动作">平台推单给合作宾馆前台 → 前台在淘宝 / 1688 下单 → 商品寄到宾馆</td><td data-label="关键点">平台不碰物流</td></tr>
+        <tr><td data-label="步骤">⑤ 交付</td><td data-label="动作">司机到宾馆取货</td><td data-label="关键点">信任锚点 = 宾馆</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>利益分配：</b>10% 服务费中，<b style="color:#1a4d3a">平台留 3%–5% 作为协调费，宾馆前台获得 5%–7%</b>，覆盖前台人工成本。
+      代搜服务对宾馆是<b>引流工具而非利润中心</b>——支持代搜的宾馆在平台上有专属标签，司机选住宿时优先考虑，
+      宾馆的住宿收入远大于代搜服务费，这才是宾馆愿意配合的根本原因。
+    </div>
+
+    <h3>技术实现（定稿架构要点，详见《边小二·购物代搜技术架构》）</h3>
+    <table class="cardify">
+      <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+      <thead><tr><th>要素</th><th>方案</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="要素"><b>数据源</b><br>（配额按官方口径）</td>
+          <td data-label="方案"><b>1688 为主力</b>（测试期 5,000 次/天 → 上线后 10 万次/天，搜索接口 QPS≈10）；
+            <b>淘宝为补充</b>（未上线 5,000 → 一般类型应用上线默认 500 万次/天）；
+            首月拉取 + 每日刷新合计约 1 万次/月，远低于额度<span class="src">来源：阿里巴巴开放平台 / 淘宝开放平台文档中心</span></td>
+        </tr>
+        <tr>
+          <td data-label="要素"><b>商品池 + 预翻译流水线</b></td>
+          <td data-label="方案">中文商品 → <b>DeepSeek 批量翻译</b>（俄/哈）→ <b>BGE-M3 三语向量化</b> → pgvector <b>三语言空间</b>；
+            首月 2–3 万条约 43–86MB，<b>图片只存 URL 不落地</b>；全量预翻译约 5–10 元一次性成本，搜索时零实时翻译</td>
+        </tr>
+        <tr>
+          <td data-label="要素"><b>检索层（三空间）</b></td>
+          <td data-label="方案">① 三语言向量检索（主力，司机母语直接搜，亚秒级）→ ② 本地关键词匹配（兜底 1，毫秒级）→
+            ③ 1688/淘宝 API 自动兜底（令牌桶 QPS≤10，实时翻译总延迟 3–5 秒）→ <b>④ 兜底结果回填商品池</b>（池子越用越准）；
+            <b>住宿/餐饮休闲走结构化过滤，三空间仅代搜</b></td>
+        </tr>
+        <tr>
+          <td data-label="要素"><b>合规底线</b></td>
+          <td data-label="方案">所有数据必须通过官方 API 获取，<b style="color:#b5443a">禁止爬虫</b>；商品去重键 = 平台前缀 + 商品 ID；
+            <b style="color:#b5443a">数据二次存储 + 图片引用授权条款 → 第 1 周确认（红线）</b></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted">技术架构定稿版本（含检索分层、回填闭环、BGE-M3 分工、成本模型）见独立文档《边小二 · 购物代搜技术架构（定稿）》。</p>
+  </div>
+</section>
+
+<!-- ===== 5 餐饮 + 休闲娱乐 ===== -->
+<section id="dining">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">06 / DINING &amp; LEISURE · 留存引擎</div>
+      <h2>餐饮 + 休闲娱乐：订阅费 + 线索费 + 广告位的轻量组合</h2>
+      <p class="sec-lead">
+        餐饮与休闲娱乐同属<b>"到店现付型、低客单价、高频次"</b>品类——司机到了就付现金，交易不经过平台，
+        因此共享同一套轻量变现：<b>订阅费 + 线索费 + 广告位</b>。餐饮是每天刚需，休闲填满通关/配货间隙。
+      </p>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:26%"><col style="width:20%"><col style="width:54%"></colgroup>
+      <thead><tr><th>收入项</th><th>定价</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td data-label="收入项"><b>基础订阅费</b></td><td data-label="定价"><b>99 元/月</b></td><td data-label="说明">商家卡片在平台"餐饮 / 休闲娱乐"频道优先展示，含三语介绍 + 电话直达 + 位置导航</td></tr>
+        <tr><td data-label="收入项"><b>线索费</b><br>（Phase 2）</td><td data-label="定价">5–10 元/条有效电话</td><td data-label="说明">商家使用平台虚拟号接单，通话 ≥30 秒计一条线索；通话记录即证据</td></tr>
+        <tr><td data-label="收入项"><b>首页广告位</b></td><td data-label="定价">竞价或轮换</td><td data-label="说明">平台首页设置 1–2 个"推荐商家"广告位</td></tr>
+      </tbody>
+    </table>
+
+    <h3>品类基础（已查证 / 实地观察）</h3>
+    <table class="cardify">
+      <colgroup><col style="width:28%"><col style="width:40%"><col style="width:32%"></colgroup>
+      <thead><tr><th>品类</th><th>现状</th><th>对边小二意味着什么</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="品类"><b>餐饮</b></td>
+          <td data-label="现状">口岸餐饮供给以清真餐厅、面馆、快餐、夜市摊为主；司机在境 3,500 人每天都要吃饭，是最刚需场景<span class="src">品类结构来自口岸走访规划（用户调研）</span></td>
+          <td data-label="意味着">首月签约 5–8 家（含清真餐厅/面馆/快餐），三语菜单 + 电话直达</td>
+        </tr>
+        <tr>
+          <td data-label="品类"><b>休闲娱乐</b></td>
+          <td data-label="现状">泉洲溢出效应已催生商圈雏形（二楼台球室/按摩店、地下室哈式酒吧、周边烧烤摊超市）；司机之家 16 项公益服务（针灸/按摩/台球/棋类/唱歌）印证需求<span class="src">来源：新华网新疆 / 可克达拉市官网 2025.07；中工网</span></td>
+          <td data-label="意味着">首月签约 5–8 家（台球室/按摩店/酒吧/洗浴），司机等待通关配货时高频使用</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>为什么餐饮 + 休闲放在一起：</b>两者都是<b>到店现付型</b>——司机到店就付现金，交易不经过平台，
+      所以<b>抽不到交易佣金</b>；变现靠"订阅费（卖曝光）+ 线索费（卖电话）+ 广告位（卖位置）"。
+      这与住宿（可预订型、能抽佣）、代搜（先付款、平台过账）在变现逻辑上天然分层。
+    </div>
+
+    <div class="callout gold">
+      <b>首月落地路径：</b>签约 <b style="color:#1a4d3a">10–15 家</b>（餐饮 5–8 家 + 休闲 5–8 家）——
+      餐饮优先清真餐厅/面馆/快餐，休闲优先泉洲周边已形成的商圈与司机之家周边设施。
+      提供"三语商家卡片 + 电话直达 + 位置导航"基础服务，收取 99 元/月订阅费。
+      线索费模式暂缓——先用订阅费验证付费意愿，跑通后再上。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6 协同关系 ===== -->
+<section id="synergy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">07 / SYNERGY</div>
+      <h2>协同关系：旅程三节点 + 收入三层级</h2>
+      <p class="sec-lead">
+        司机从入境到离境，平台在三个关键节点介入；三层收入对应三个方向，首月绝对值不高，
+        <b>核心目标是验证每类业务的付费意愿和转化率</b>。
+      </p>
+    </div>
+
+    <div class="three-col">
+      <div class="c">
+        <h4>入境当天 · 住宿</h4>
+        <p><b>第一次打开平台 = 获客入口。</b>司机通过 H5 / 支付宝小程序找住宿，住宿预订是平台的第一触点。</p>
+      </div>
+      <div class="c">
+        <h4>入住期间 · 购物代搜</h4>
+        <p><b>第二次打开 = 留存钩子。</b>把"住一晚就走"变成"住几天用几次"，强化信息依赖。</p>
+      </div>
+      <div class="c">
+        <h4>日常 / 等待期间 · 餐饮 + 休闲</h4>
+        <p><b>高频打开 = 复购引擎。</b>每天吃饭、通关配货间隙找台球/按摩，维持日常打开习惯。</p>
+      </div>
+    </div>
+
+    <h3>首月收入模型（保守目标）</h3>
+    <table class="cardify">
+      <colgroup><col style="width:28%"><col style="width:26%"><col style="width:24%"><col style="width:22%"></colgroup>
+      <thead><tr><th>业务</th><th>首月目标</th><th>单笔 / 单价</th><th>月收入估算</th></tr></thead>
+      <tbody>
+        <tr><td data-label="业务"><b>住宿佣金</b><br>（第一层收入，首月可产生）</td><td data-label="首月目标">3–5 家宾馆，月订单 50–80 单</td><td data-label="单价">房费 300 元/晚 × 5%–8%</td><td data-label="月收入">750–1,920 元</td></tr>
+        <tr><td data-label="业务"><b>购物代搜协调费</b><br>（第二层收入，首月可验证）</td><td data-label="首月目标">月订单 30–50 单</td><td data-label="单价">商品均价 500 元 × 3%–5%</td><td data-label="月收入">450–1,250 元</td></tr>
+        <tr><td data-label="业务"><b>餐饮 + 休闲订阅费</b><br>（第三层收入，首月可试点）</td><td data-label="首月目标">10–15 家商家（餐饮 5–8 + 休闲 5–8）</td><td data-label="单价">99 元/月</td><td data-label="月收入">990–1,485 元</td></tr>
+        <tr><td data-label="业务"><b>合计</b></td><td data-label="首月目标">—</td><td data-label="单价">—</td><td data-label="月收入"><b>约 2,200–4,700 元</b></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">收入为估算模型（餐饮家数为规划假设，与休闲同量级）：首月验证"司机愿不愿订、商家愿不愿付、宾馆配不配合"；第二个月起随商家数与司机渗透率提升进入增长轨道。</p>
+
+    <div id="chart-income" class="chart"></div>
+  </div>
+</section>
+
+<!-- ===== 7 数据沉淀 ===== -->
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">08 / DATA FLYWHEEL</div>
+      <h2>数据沉淀：不注册也攒数据，多标识锚点分级画像</h2>
+      <p class="sec-lead">
+        C 端零门槛 ≠ 零数据。H5 / 小程序 / 短信 / 电话各通道每次交互自动打点，身份用多标识锚点渐进收集，
+        AI 消费分析按画像完整度分级使用——不等全量注册，从第 1 天就开始攒。
+      </p>
+    </div>
+
+    <div class="callout gold">
+      <b>多标识锚点（不假设人人有中国号）：</b>
+      visitor_id（H5 全员）· openid（有微信者）· 中国手机号（A 类：有中国卡）· 哈国号码（B 类：漫游）。
+      谁有就用谁，跨通道用锚点合并成同一用户档案；画像完整度按标识数量分级。
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>沉淀什么（四层数据逐级升级）</h3>
+        <table>
+          <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+          <thead><tr><th>层级</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>① 行为事件流</td><td>第 1 天就有：问了什么 · 点了哪个 · 打给谁 · 停留多久</td></tr>
+            <tr><td>② 需求意图库</td><td>第 1 个月：住宿/餐饮/代搜/休闲，按品类、时段、语言聚合</td></tr>
+            <tr><td>③ 用户画像</td><td>对话中自然收集：线路 · 车型 · 语言 · 价格带 · 到口岸频次</td></tr>
+            <tr><td>④ 消费轨迹</td><td>交易上线后：住宿订单、代搜订单、真实消费金额/频次</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>AI 消费分析三件输出</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>输出</th></tr></thead>
+          <tbody>
+            <tr><td><b>需求热度</b>：口岸司机真实需求结构（3 个月可出，仅行为层即可）</td></tr>
+            <tr><td><b>消费画像</b>：按线路/车型/语言的消费特征（6 个月可出，需叠加画像层）</td></tr>
+            <tr><td><b>个性化推荐</b>：老司机再到口岸，AI 记得偏好直接推（数据飞轮闭环）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <b>合规底线：</b>去标识化/匿名数据直接可用于分析；用手机号建画像需在首次交互给一句告知（"我们将记录偏好以提供更好服务"）。
+      首月埋点（H5/小程序打点代码）是必须项，不是功能——现在不做，三个月后没数据。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 统一技术底座 ===== -->
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">09 / TECH STACK</div>
+      <h2>统一技术底座：多业务共享，避免重复投入</h2>
+      <p class="sec-lead">
+        多语言 AI、支付分账、商品池与商家库、触达通道——四块能力一次建设、多业务共用。
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>多语言 AI + 支付分账</h3>
+        <table>
+          <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+          <thead><tr><th>能力</th><th>方案</th></tr></thead>
+          <tbody>
+            <tr><td><b>多语言 AI</b></td><td><b>DeepSeek 一肩挑</b>（商品池预翻译 + 意图编排 + 兜底实时翻译，一次对话约 0.01–0.05 元；俄/哈语已在霍尔果斯政务 AI 客服实际运行）；<b>BGE-M3 本地向量化</b>（CPU 可跑、零成本，只做向量不翻译）；<b>不部署自建翻译模型</b>——哈语质量 7B 弱于大模型，且 API 成本可忽略</td></tr>
+            <tr><td><b>支付与分账</b></td><td>支付宝<b>商家分账</b>（住宿佣金自动划转）+ <b>预授权支付</b>（押金场景）+ 商家账户人工收款（代搜首月过渡）；平台不直接持有用户资金</td></tr>
+            <tr><td><b>外籍支付限额</b></td><td>支付宝外籍用户单笔限额 5,000 美元、年累计 5 万美元（央行/外管局 2024.03 起）；代搜与住宿订单远低于限额<span class="src">来源：中国政府网 / 国家外汇管理局</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>商品池 + 商家库</h3>
+        <table>
+          <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+          <thead><tr><th>能力</th><th>方案</th></tr></thead>
+          <tbody>
+            <tr><td><b>商品池</b></td><td>1688 / 淘宝 API 定期批量拉取 → 自建商品池（汽车配件/小家电/日用百货起步）；司机搜索查本地库，不实时调 API；禁止爬虫</td></tr>
+            <tr><td><b>商家库</b></td><td>宾馆 + 餐饮 + 休闲娱乐商家的结构化信息（名称/品类/电话/地址/价格带/语言标签/停车条件）统一入库，多业务共享调用</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>触达通道（沿用已验证的五层策略）</h3>
+    <table class="cardify">
+      <colgroup><col style="width:10%"><col style="width:17%"><col style="width:13%"><col style="width:10%"><col style="width:50%"></colgroup>
+      <thead><tr><th>层级</th><th>通道</th><th>定位</th><th>首月投入</th><th>依据 / 边界</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="层级"><span class="badge p2">主干</span></td>
+          <td data-label="通道"><b>三语 H5 网页</b></td>
+          <td data-label="定位">主通道①</td>
+          <td data-label="首月投入">必须</td>
+          <td data-label="依据">唯一零门槛全员覆盖：不依赖任何 App / 账号 / 中国号；口岸已有千兆跨境专线 + 司机之家免费 WiFi</td>
+        </tr>
+        <tr>
+          <td data-label="层级"><span class="badge p2">主干</span></td>
+          <td data-label="通道"><b>人工触点</b><br>（司机之家 / 宾馆 / 餐饮街 / 物流园）</td>
+          <td data-label="定位">首月核心</td>
+          <td data-label="首月投入">必须</td>
+          <td data-label="依据">5 个国际司机之家（超 2600㎡、服务超 3 万人次）；泉洲日接待 300–400 人——宾馆地推直接与住宿/代搜业务重合</td>
+        </tr>
+        <tr>
+          <td data-label="层级"><span class="badge p2">主干</span></td>
+          <td data-label="通道"><b>短信 + 电话</b></td>
+          <td data-label="定位">兜底通道</td>
+          <td data-label="首月投入">必须</td>
+          <td data-label="依据">电信已累计帮近 2 万名外籍人员办卡；覆盖"有中国号"司机子集（A 类），上限 = A 类，不能当全员兜底</td>
+        </tr>
+        <tr>
+          <td data-label="层级"><span class="badge p1">增强</span></td>
+          <td data-label="通道"><b>支付宝小程序</b></td>
+          <td data-label="定位">高价值增强</td>
+          <td data-label="首月投入">必须<br>（住宿支付分账依赖）</td>
+          <td data-label="依据">Kaspi 月活 1,455 万、数字支付份额 79%（官方 ESG 2025）；但 Kaspi 打通的是"支付"不是"小程序分发"，真正覆盖的是已装支付宝国际版并实名的司机</td>
+        </tr>
+        <tr>
+          <td data-label="层级"><span class="badge p1">增强</span></td>
+          <td data-label="通道"><b>微信小程序</b></td>
+          <td data-label="定位">后续增强</td>
+          <td data-label="首月投入">可选</td>
+          <td data-label="依据">丝路速通先例面向中方司机；哈方司机有微信占比待首月实测</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 9 首月计划 ===== -->
+<section id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">10 / 30-DAY PLAN</div>
+      <h2>首月 4 周怎么走：多业务并行</h2>
+      <p class="sec-lead">
+        第一周打地基、第二周签商家、第三周多业务同时试点、第四周复盘付费意愿。
+        核心验证四个问题：司机愿不愿意平台订房？宾馆配不配合房态更新？司机接不接受"先付款"代搜？
+        餐饮 + 休闲商家愿不愿意为三语卡片付 99 元/月？
+      </p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-time">第 1 周<br>基础设施</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>API 接入 + 商品池 + 支付开通 + AI 部署</h4>
+            <div class="meta">产出：1688/淘宝 API 跑通 · 商品池三品类种子 · 支付宝商家账户与分账开通 · 翻译系统上线 · <b>BGE-M3 召回实测 · 授权条款确认</b></div>
+            <ul>
+              <li>完成 1688 和淘宝 API 接入，搭建商品池（汽车配件、小家电、日用百货）</li>
+              <li>开通支付宝商家账户和分账功能；打通 DeepSeek API（预翻译流水线）+ 部署 BGE-M3 本地向量化</li>
+              <li>哈/俄语音识别实测：录 20 条司机真实口音测 ASR 识别率，不过则退"快捷短语胶囊 + 打字"方案</li>
+              <li><b>20 条真实哈语查询测 BGE-M3 召回质量（决定"三空间"方案是否成立）</b></li>
+              <li><b>确认 1688/淘宝"数据二次存储 + 图片引用"授权条款（合规红线）</b></li>
+              <li>顺带统计司机通信状态（A 有中国卡 / B 哈国号漫游 / C 仅口岸 WiFi）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 2 周<br>商家签约</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>宾馆 + 餐饮休闲商家签约 + 代搜流程确认</h4>
+            <div class="meta">产出：3–5 家核心宾馆 · 10–15 家餐饮休闲商家 · 房态看板搭建 · 代搜协作流程确认</div>
+            <ul>
+              <li>签约 3–5 家核心宾馆（优先泉洲国际大酒店及周边 5 家国际酒店），完成"多语言房态看板"搭建</li>
+              <li>签约 10–15 家餐饮 + 休闲商家（清真餐厅/面馆/快餐 + 台球室/按摩店/酒吧，优先泉洲周边商圈）</li>
+              <li>与宾馆确认购物代搜协作流程（推单 → 前台下单 → 寄送 → 交付）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 3 周<br>并行试点</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>住宿 + 代搜 + 餐饮休闲同时试点 + 首张三语卡片触达</h4>
+            <div class="meta">产出：住宿首单闭环 · 代搜首单闭环 · 餐饮休闲订阅首单 · 触达司机 300+</div>
+            <ul>
+              <li>住宿：跑通"小程序展示 → 司机预订 → 在线支付 → 入住"完整闭环</li>
+              <li>代搜：跑通"司机需求 → AI 翻译 → 商品池检索 → 司机付款 → 宾馆下单 → 收货交付"</li>
+              <li>餐饮休闲：商家卡片上线（三语菜单/介绍），订阅费试收</li>
+              <li>同一张三语卡片印 H5 码 + 支付宝小程序码 + 短信号码 + 热线号码，宾馆前台、餐饮街与司机之家人工发放</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 4 周<br>复盘验证</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>数据复盘 + 付费意愿验证 + 下月取舍</h4>
+            <div class="meta">产出：四问结论 · 各通道/各业务效果对比 · 下月计划</div>
+            <ul>
+              <li>验证四问：司机愿不愿平台订房？宾馆配不配合房态更新？司机接不接受先付款代搜？餐饮休闲商家愿不愿付 99 元/月？</li>
+              <li>复盘指标：订房转化率、代搜单量、订阅签约率、各触达通道效果</li>
+              <li>用数据决定第二个月：通道投入取舍、是否加签宾馆、代搜是否扩品类、餐饮休闲是否扩商圈</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 10 风险与红线 ===== -->
+<section id="risk">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">11 / RISK &amp; RED LINES</div>
+      <h2>风险提示 + 红线</h2>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+      <thead><tr><th>风险</th><th>表现</th><th>应对</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="风险"><b>宾馆配合度</b></td>
+          <td data-label="表现">宾馆觉得房态更新、代搜协调增加工作负担</td>
+          <td data-label="应对">首月选有中亚司机服务经验的宾馆（泉洲已有哈萨克语员工）；用"不依赖前台个人能力"+"数据回流"两个价值点说服</td>
+        </tr>
+        <tr>
+          <td data-label="风险"><b>支付合规</b></td>
+          <td data-label="表现">代搜收款若不规范，有资金合规风险</td>
+          <td data-label="应对">首月代搜用支付宝商家账户人工处理，当天或次日转入对公账户，<b style="color:#b5443a">严禁个人账户</b>；第二月起全面接入支付宝分账，平台不直接持有用户资金</td>
+        </tr>
+        <tr>
+          <td data-label="风险"><b>竞争（司机之家）</b></td>
+          <td data-label="表现">司机之家提供免费/低价的按摩、台球、洗浴（16 项公益服务），可能分流餐饮休闲需求</td>
+          <td data-label="应对">不做"替代司机之家"，做"司机之家的信息补充层"——司机之家解决"有没有地方"，平台解决"哪个最适合我"（距离/价格/语言/营业时间筛选）；甚至将其周边商家纳入平台商家库</td>
+        </tr>
+        <tr>
+          <td data-label="风险"><b>翻译质量</b></td>
+          <td data-label="表现">汽车配件类俄/哈语专业术语翻译可能偏差</td>
+          <td data-label="应对">首月 AI 翻译 + 人工抽检，关键品类由懂俄语的客服复核</td>
+        </tr>
+        <tr>
+          <td data-label="风险"><b>司机信任</b></td>
+          <td data-label="表现">司机先付款给平台，商品没到或有质量问题，可能不再信任</td>
+          <td data-label="应对">平台承诺"未收到货全额退款"；用宾馆做信任锚点降低司机顾虑</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="two-col">
+      <div>
+        <h3>首月 4 项验证 KPI</h3>
+        <table>
+          <colgroup><col style="width:52%"><col style="width:48%"></colgroup>
+          <thead><tr><th>指标</th><th>目标</th></tr></thead>
+          <tbody>
+            <tr><td>签约核心宾馆</td><td>3–5 家</td></tr>
+            <tr><td>签约餐饮 + 休闲商家</td><td>10–15 家</td></tr>
+            <tr><td>住宿订单 + 代搜订单闭环</td><td>各 ≥10 单</td></tr>
+            <tr><td>多业务付费验证（任一跑通）</td><td>≥1 项成立</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>六条红线（不做）</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>红线</th></tr></thead>
+          <tbody>
+            <tr><td><b>禁止爬虫抓取商品数据</b>——只走 1688/淘宝官方 API，合规第一</td></tr>
+            <tr><td>平台不碰商品、不碰物流——代搜只做"翻译 + 检索 + 协调"</td></tr>
+            <tr><td>不做原生 App——三语 H5 网页为主通道（免安装），小程序只是增强</td></tr>
+            <tr><td>不向司机收费——C 端免费（商品价 + 服务费归商家/前台），变现只走商家</td></tr>
+            <tr><td>不依赖国外 IM（WhatsApp/Telegram）——靠 H5 网页兜底</td></tr>
+            <tr><td>不做"人人有中国号"假设——短信/电话按 A 类司机实际占比投放</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <h4>数据来源与口径说明</h4>
+    <p>
+      盘子（已查证 + 估算）：霍尔果斯公路口岸 2026 年 1–8 月货运车辆 22.88 万辆次（新华网新疆频道 / 自治区交通运输厅）；
+      海关"进出境旅客"前 8 月 78.1 万人次、与边检 100 万人次差额≈货运车辆——海关口径不含货运司机；外籍占比约 44% 为推算。
+      日在境存量 4,200–4,900 人（司机 ≈3,500 + 非司机 700–1,400）为估算，司机停留 7–10 天来自泉洲酒店单一观察，首月实地校准。
+      住宿商圈（已查证）：泉洲国际大酒店 2024.09 开业、175 间客房、日接待中亚司机 300–400 人、入住率逾 80%（新华网新疆 / 可克达拉市官网 2025.07）；
+      六十二团酒店 23 家、金桥社区 5 家国际酒店、上半年接待国外游客 5.7 万人次同比 +375%（新华网新疆 / 可克达拉市官网 2025.07）；
+      司机之家 5 个、超 2600㎡、服务超 3 万人次（天山网 2025.03）；16 项公益服务含针灸/按摩/台球（中工网）。
+      技术底座（已查证）：DeepSeek V4 支持 100+ 语言（机器翻译口径 54 种），俄/哈语已在霍尔果斯政务 AI 客服实际运行（霍尔果斯市企业服务平台 2025.02，市政府官网/新华网/中新网/澎湃）；
+      BGE-M3 本地向量化 CPU 可跑；评估过 Hunyuan-MT-7B 自部署（33 语种含俄/哈，RTX 4080 可运行）后弃用——哈语质量弱于大模型、API 成本可忽略；
+      支付宝外籍单笔限额 5,000 美元、年累计 5 万美元（中国政府网 / 国家外汇管理局 2024.03）；
+      1688 买家视角测试期 5,000 次/天、上线后 10 万次/天（阿里巴巴开放平台）；淘宝开放平台一般类型应用上线默认 500 万次/天（淘宝开放平台文档中心）；
+      支付宝商家分账 / 预授权费率 0.6%–1% 以签约时为准；Kaspi 月活 1,455 万、数字支付份额 79%（Kaspi.kz 官方 ESG 2025）。
+      触达通道（已查证）：电信累计帮近 2 万名外籍人员办卡（澎湃 2024.11）；丝路速通小程序面向中方司机（中国一带一路网 2025.11）。
+      收入模型（估算）：住宿佣金 750–1,920 / 代搜协调费 450–1,250 / 餐饮+休闲订阅费 990–1,485 元（餐饮家数为规划假设），首月合计约 2,200–4,700 元，用于方向判断，上线后以真实数据校准。
+      供给冷启动使用高德地图 POI 开放 API + 1688/淘宝官方 API，种子数据标注"未核验"，人工核验后入库；禁止爬虫。
+      AI Native 产品形态（03 章）为本页设计主张：对话即服务 + 语音优先 + 分级记忆，Phase 0 窄意图立范式（准确率目标 95%+），哈/俄 ASR 可用性待首周实测，不过则退快捷短语兜底。
+      本页为内部执行参考，不构成投资建议。
+    </p>
+  </div>
+</footer>
+
+<script>
+// ===== 月消费盘子图表 =====
+(function(){
+  var el = document.getElementById('chart-market');
+  if(!el || typeof echarts === 'undefined') return;
+  var chart = echarts.init(el);
+  chart.setOption({
+    title:{text:'境外人群日在境 4,200–4,900 人 · 月消费盘子构成（估算）',left:'center',textStyle:{fontSize:14,color:'#1a4d3a',fontFamily:'Noto Serif SC'}},
+    tooltip:{trigger:'axis',triggerOn:'click',renderMode:'richText',confine:true},
+    grid:{left:60,right:30,top:56,bottom:56},
+    xAxis:{type:'category',data:['餐饮','住宿','车辆服务','休闲娱乐'],axisLabel:{fontSize:12,color:'#3a3a3a'}},
+    yAxis:{type:'value',name:'万元/月',axisLabel:{fontSize:11,color:'#6b6b6b'}},
+    series:[{
+      type:'bar',
+      data:[{value:550,itemStyle:{color:'#1a4d3a'}},{value:335,itemStyle:{color:'#2d6b52'}},{value:160,itemStyle:{color:'#c9a961'}},{value:185,itemStyle:{color:'#a88845'}}],
+      label:{show:true,position:'top',fontSize:11,color:'#1a1a1a',formatter:'{c} 万'},
+      barWidth:'45%'
+    }]
+  });
+  window.addEventListener('resize',function(){chart.resize()});
+})();
+
+// ===== 首月收入区间图表 =====
+(function(){
+  var el = document.getElementById('chart-income');
+  if(!el || typeof echarts === 'undefined') return;
+  var chart = echarts.init(el);
+  chart.setOption({
+    title:{text:'各业务首月收入区间（保守目标 · 元/月）',left:'center',textStyle:{fontSize:14,color:'#1a4d3a',fontFamily:'Noto Serif SC'}},
+    tooltip:{trigger:'axis',triggerOn:'click',renderMode:'richText',confine:true},
+    legend:{bottom:0,data:['下限','上限'],textStyle:{fontSize:11,color:'#3a3a3a'}},
+    grid:{left:70,right:40,top:56,bottom:56},
+    xAxis:{type:'category',data:['住宿佣金','购物代搜协调费','餐饮+休闲订阅费'],axisLabel:{fontSize:12,color:'#3a3a3a'}},
+    yAxis:{type:'value',name:'元/月',axisLabel:{fontSize:11,color:'#6b6b6b'}},
+    series:[
+      {name:'下限',type:'bar',barWidth:'22%',data:[{value:750,itemStyle:{color:'#2d6b52'}},{value:450,itemStyle:{color:'#2d6b52'}},{value:990,itemStyle:{color:'#2d6b52'}}],
+       label:{show:true,position:'top',fontSize:10,color:'#1a1a1a',formatter:'{c}'}},
+      {name:'上限',type:'bar',barWidth:'22%',data:[{value:1920,itemStyle:{color:'#c9a961'}},{value:1250,itemStyle:{color:'#c9a961'}},{value:1485,itemStyle:{color:'#c9a961'}}],
+       label:{show:true,position:'top',fontSize:10,color:'#1a1a1a',formatter:'{c}'}}
+    ]
+  });
+  window.addEventListener('resize',function(){chart.resize()});
+})();
+</script>
+
+</body>
+</html>

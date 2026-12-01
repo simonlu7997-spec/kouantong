@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/auth/index",
+    "pages/orders/index",
+    "pages/order-confirm/index",
+    "pages/order-detail/index",
+    "pages/pay-result/index"
+  ],
+  "window": {
+    "defaultTitle": "口岸通",
+    "titleBarColor": "#0f172a",
+    "backgroundColor": "#f8fafc"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@ktt/h5",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node ../../scripts/ops/gen-manifest.mjs dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "node scripts/serve.mjs",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@ktt/contracts": "workspace:*",
+    "@ktt/i18n": "workspace:*",
+    "@ktt/ui": "workspace:*",
+    "@tanstack/react-query": "^5.90.2",
+    "i18next": "^25.6.0",
+    "intl-messageformat": "^10.7.18",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-i18next": "^16.2.0",
+    "react-router-dom": "^7.9.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "vitest": "^3.2.4"
+  }
+}

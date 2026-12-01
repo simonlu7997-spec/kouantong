@@ -1,0 +1,9 @@
+# 口岸通 Task 14 —— BGE-M3 CPU 向量服务依赖（仅 MIT/Apache-2.0/BSD/ISC 许可）。
+# 用国内镜像安装（Dockerfile 中 PIP_INDEX_URL 指向清华源）。
+torch==2.4.1
+transformers==4.44.2
+fastapi==0.115.0
+uvicorn==0.30.6
+numpy==1.26.4
+sentencepiece==0.2.0
+pydantic==2.9.2

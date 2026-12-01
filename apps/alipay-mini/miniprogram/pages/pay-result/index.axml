@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">{{title}}</view>
+    <view a:if="{{paying}}" class="muted">{{detailText}}</view>
+    <view a:if="{{outcomeText}}" class="card__price">{{outcomeText}}</view>
+    <view a:if="{{detailText}}" class="muted">{{detailText}}</view>
+    <view a:if="{{serverConfirmedText}}" class="card__desc">{{serverConfirmedText}}</view>
+    <view a:if="{{showStubNotice}}" class="notice">{{stubNotice}}</view>
+    <view a:if="{{canRetry}}" class="btn" onTap="onRetry">{{payLabel}}</view>
+    <view class="btn btn--ghost" onTap="onBackToOrders">{{refreshLabel}}</view>
+    <view a:if="{{error}}" class="error">{{error}}</view>
+  </view>
+</view>

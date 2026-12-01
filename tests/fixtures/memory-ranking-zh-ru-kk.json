@@ -1,0 +1,101 @@
+{
+  "policy": "price_band_soft_ranking_preserves_candidate_multiset",
+  "note": "任务 28 / Memory Gate 1：三语价格带软排序 fixture。价格带只影响真实候选集合内的确定性排序；排序前后候选 id 多重集合必须完全一致；不得改写任何价格字段。",
+  "cases": [
+    {
+      "id": "zh-CN-price-band-mid",
+      "locale": "zh-CN",
+      "profile": {
+        "preferredLocale": "zh-CN",
+        "routeText": "霍尔果斯-阿拉木图",
+        "vehicleType": "refrigerated_truck",
+        "priceBand": "mid"
+      },
+      "currentRequest": { "slots": {} },
+      "candidates": [
+        { "id": "zh-premium-1", "score": 3, "priceBand": "premium" },
+        { "id": "zh-budget-1", "score": 2, "priceBand": "budget" },
+        { "id": "zh-mid-1", "score": 1, "priceBand": "mid" }
+      ],
+      "expectedBaseOrder": ["zh-premium-1", "zh-budget-1", "zh-mid-1"],
+      "expectedMemoryOrder": ["zh-mid-1", "zh-premium-1", "zh-budget-1"]
+    },
+    {
+      "id": "zh-CN-no-profile-base-order",
+      "locale": "zh-CN",
+      "profile": null,
+      "currentRequest": { "slots": {} },
+      "candidates": [
+        { "id": "zh-premium-1", "score": 3, "priceBand": "premium" },
+        { "id": "zh-budget-1", "score": 2, "priceBand": "budget" },
+        { "id": "zh-mid-1", "score": 1, "priceBand": "mid" }
+      ],
+      "expectedBaseOrder": ["zh-premium-1", "zh-budget-1", "zh-mid-1"],
+      "expectedMemoryOrder": ["zh-premium-1", "zh-budget-1", "zh-mid-1"]
+    },
+    {
+      "id": "ru-RU-price-band-budget",
+      "locale": "ru-RU",
+      "profile": {
+        "preferredLocale": "ru-RU",
+        "routeText": "Хоргос-Алматы",
+        "vehicleType": "tent_truck",
+        "priceBand": "budget"
+      },
+      "currentRequest": { "slots": {} },
+      "candidates": [
+        { "id": "ru-premium-1", "score": 3, "priceBand": "premium" },
+        { "id": "ru-mid-1", "score": 2, "priceBand": "mid" },
+        { "id": "ru-budget-1", "score": 1, "priceBand": "budget" }
+      ],
+      "expectedBaseOrder": ["ru-premium-1", "ru-mid-1", "ru-budget-1"],
+      "expectedMemoryOrder": ["ru-budget-1", "ru-premium-1", "ru-mid-1"]
+    },
+    {
+      "id": "ru-RU-current-expression-overrides-profile",
+      "locale": "ru-RU",
+      "profile": {
+        "preferredLocale": "ru-RU",
+        "priceBand": "mid"
+      },
+      "currentRequest": { "slots": { "priceBand": "budget" } },
+      "candidates": [
+        { "id": "ru-premium-1", "score": 3, "priceBand": "premium" },
+        { "id": "ru-mid-1", "score": 2, "priceBand": "mid" },
+        { "id": "ru-budget-1", "score": 1, "priceBand": "budget" }
+      ],
+      "expectedBaseOrder": ["ru-premium-1", "ru-mid-1", "ru-budget-1"],
+      "expectedMemoryOrder": ["ru-budget-1", "ru-premium-1", "ru-mid-1"]
+    },
+    {
+      "id": "kk-KZ-price-band-premium",
+      "locale": "kk-KZ",
+      "profile": {
+        "preferredLocale": "kk-KZ",
+        "routeText": "Қорғас-Алматы",
+        "vehicleType": "refrigerated_truck",
+        "priceBand": "premium"
+      },
+      "currentRequest": { "slots": {} },
+      "candidates": [
+        { "id": "kk-budget-1", "score": 3, "priceBand": "budget" },
+        { "id": "kk-premium-1", "score": 2, "priceBand": "premium" },
+        { "id": "kk-mid-1", "score": 1, "priceBand": "mid" }
+      ],
+      "expectedBaseOrder": ["kk-budget-1", "kk-premium-1", "kk-mid-1"],
+      "expectedMemoryOrder": ["kk-premium-1", "kk-budget-1", "kk-mid-1"]
+    },
+    {
+      "id": "kk-KZ-insufficient-supply-not-padded",
+      "locale": "kk-KZ",
+      "profile": { "preferredLocale": "kk-KZ", "priceBand": "mid" },
+      "currentRequest": { "slots": {} },
+      "candidates": [
+        { "id": "kk-only-premium", "score": 1, "priceBand": "premium" },
+        { "id": "kk-only-mid", "score": 2, "priceBand": "mid" }
+      ],
+      "expectedBaseOrder": ["kk-only-mid", "kk-only-premium"],
+      "expectedMemoryOrder": ["kk-only-mid", "kk-only-premium"]
+    }
+  ]
+}

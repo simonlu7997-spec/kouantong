@@ -1,0 +1,260 @@
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+/* 无障碍（P2-5 a11y gate）：品牌主色 #0f6bff 在 antd Layout 默认底 #f5f5f5 上仅 4.21:1，
+   不达 WCAG AA 4.5:1（后台 Tabs 激活态文字等会命中 color-contrast）。内容区统一白底后为 4.6:1。 */
+.ant-layout-content {
+  background: #ffffff;
+}
+
+/* 无障碍（第五批 a11y gate）：实心主按钮 hover 时 antd 会换用「更浅的主色」
+   （#0f6bff → #1b70f8），白字对比度掉到 4.02:1（需 4.5:1）。该色由主色派生（调色板 / map token），
+   实测 theme.token 覆盖无效，故在此按 Material 惯例统一「压深」hover/active：
+   常态 4.60:1、hover 5.17:1、active 6.59:1。
+   !important 用于压过 antd CSS-in-JS 生成的更高优先级选择器（其选择器带 :not() 计数）。 */
+.ant-btn.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):hover,
+.ant-btn.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):focus,
+.ant-btn.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  background-color: #0c63f0 !important;
+}
+
+.ant-btn.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):active {
+  background-color: #0a55cc !important;
+}
+
+/* 同理：链接型按钮 hover/focus 时 antd 同样会提亮主色（白底对比度掉到 4.1:1）。
+   统一压深到 #0c63f0（白底 5.17:1）。 */
+.ant-btn.ant-btn-link:not(:disabled):hover,
+.ant-btn.ant-btn-link:not(:disabled):focus,
+.ant-btn.ant-btn-link:not(:disabled):focus-visible,
+.ant-btn.ant-btn-color-link:not(:disabled):hover,
+.ant-btn.ant-btn-color-link:not(:disabled):focus,
+.ant-btn.ant-btn-color-link:not(:disabled):focus-visible {
+  color: #0c63f0 !important;
+}
+
+.ktt-admin-page {
+  padding: 16px 24px;
+}
+
+.ktt-admin-toolbar {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ktt-admin-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f2f5;
+}
+/* ================= 司机接单台（手机优先 H5） ================= */
+.driver-console {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f6f8;
+}
+
+.driver-console__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid #eceef2;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.driver-console__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.driver-console__count {
+  font-size: 12px;
+}
+
+/* 地图固定在可视区上部：约 40vh，最小 240、最大 420，保证手机一屏能同时看到地图和第一张单 */
+.driver-console__map {
+  position: sticky;
+  top: 49px;
+  z-index: 10;
+  background: #fff;
+  /* 与 H5 出行页地图同尺寸：出行页两侧共内缩 32px（content 16 + map margin 16），
+     390 视口下地图宽 326；这里同样内缩 32px，保持宽度一致 */
+  padding: 2px 32px 10px;
+  border-bottom: 1px solid #eceef2;
+}
+
+/* 与 H5 出行页地图完全同尺寸：画布 190 + 1px 边框 = 192；状态标签浮在地图内，不再额外占行 */
+.driver-location-map {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #dce7f2;
+  background: #e9f2fa;
+}
+.driver-location-map__canvas {
+  width: 100%;
+  height: 190px;
+}
+.driver-location-map__meta {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.driver-location-map__meta .ant-tag {
+  margin: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 10.5px;
+  line-height: 18px;
+  padding: 0 8px;
+  backdrop-filter: blur(2px);
+}
+.driver-location-map__enable {
+  pointer-events: auto;
+  margin-left: auto;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f5c88;
+  font-size: 11px;
+  line-height: 20px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.driver-console__list {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.driver-ride {
+  background: #fff;
+  border: 1px solid #e8eaee;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.driver-ride:active {
+  background: #fafbfc;
+}
+
+.driver-ride.is-active {
+  border-color: #0f5c88;
+  box-shadow: 0 2px 10px rgba(15, 92, 136, .12);
+}
+
+.driver-ride__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  flex-wrap: wrap;
+}
+
+.driver-ride__route {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 45%;
+}
+
+.driver-ride__arrow {
+  color: #9aa4b2;
+  flex: none;
+}
+
+.driver-ride__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #7b8794;
+}
+
+.driver-ride__tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.driver-ride__phone {
+  font-size: 12px;
+}
+
+.driver-ride__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.driver-ride__actions .ant-btn {
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+}
+
+.driver-console__hint {
+  margin: 4px 2px 20px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #8a94a6;
+}
+
+/* 平板及以上：动作按钮一行排开，地图更矮一些 */
+@media (min-width: 720px) {
+  /* 平板/桌面：出行页本身限宽 520 + 两侧内缩 32 → 地图区 584。
+     ⚠️ 纵向 flex 容器里的子项一旦用 margin:0 auto 又没写 width，会按内容收缩到 2px
+     （横屏 844 / 桌面 1440 实测就塌成一条线），所以必须显式 width:100%。 */
+  .driver-console__map {
+    width: 100%;
+    max-width: 584px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .driver-console__list {
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .driver-ride__actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .driver-location-map__canvas {
+    height: 190px;
+  }
+}

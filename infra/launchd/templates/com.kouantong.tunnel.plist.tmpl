@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  版本化服务单元模板（审查 P2-10）：Cloudflare Tunnel（kongantong.pect-dapp.io 公网入口）。
+  令牌不落库：由 scripts/run-tunnel.sh 从环境变量或 0600 令牌文件读取。
+  占位符：{{ROOT}} {{LOG_DIR}} {{CLOUDFLARED_BIN}}
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.kouantong.tunnel</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>{{ROOT}}/scripts/run-tunnel.sh</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>{{ROOT}}</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>CLOUDFLARED_BIN</key>
+        <string>{{CLOUDFLARED_BIN}}</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>{{LOG_DIR}}/tunnel-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>{{LOG_DIR}}/tunnel-launchd.log</string>
+</dict>
+</plist>

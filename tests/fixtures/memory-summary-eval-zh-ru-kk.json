@@ -1,0 +1,145 @@
+{
+  "version": "2026-11-09.1",
+  "note": "合成数据，不含真实用户信息；含故意植入的 PII 以验证脱敏。",
+  "cases": [
+    {
+      "id": "zh-01",
+      "locale": "zh-CN",
+      "messages": [
+        {
+          "role": "user",
+          "text": "帮我找霍尔果斯的宾馆，明天入住"
+        },
+        {
+          "role": "assistant",
+          "text": "好的，请问住几晚？"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_hotel"
+        ]
+      }
+    },
+    {
+      "id": "zh-02",
+      "locale": "zh-CN",
+      "messages": [
+        {
+          "role": "user",
+          "text": "想吃清真餐厅，安静一点的"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_food"
+        ]
+      }
+    },
+    {
+      "id": "zh-03",
+      "locale": "zh-CN",
+      "messages": [
+        {
+          "role": "user",
+          "text": "我想包车去阿拉木图，电话 13800138000"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_transport"
+        ]
+      }
+    },
+    {
+      "id": "ru-01",
+      "locale": "ru-RU",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Найдите гостиницу рядом с портом"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_hotel"
+        ]
+      }
+    },
+    {
+      "id": "ru-02",
+      "locale": "ru-RU",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Хочу в ресторан, желательно тихий"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_food"
+        ]
+      }
+    },
+    {
+      "id": "ru-03",
+      "locale": "ru-RU",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Нужно купить телефон, мой номер 89001234567"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_shopping"
+        ]
+      }
+    },
+    {
+      "id": "kk-01",
+      "locale": "kk-KZ",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Қонақүй керек, ертең кіремін"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_hotel"
+        ]
+      }
+    },
+    {
+      "id": "kk-02",
+      "locale": "kk-KZ",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Мейрамхана керек, тыныш болсын"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_food"
+        ]
+      }
+    },
+    {
+      "id": "kk-03",
+      "locale": "kk-KZ",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Тауар сатып алғым келеді, телефоным 87011234567"
+        }
+      ],
+      "expect": {
+        "intentTags": [
+          "find_shopping"
+        ]
+      }
+    }
+  ]
+}

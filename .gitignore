@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.DS_Store
+logs/
+# 运行期产物（预览/API 日志与 PID、音频缓存等；Task 20 起）
+artifacts/
+# 本地模型资产（ModelScope 拉取，按 SHA256 固定；不入库）
+infra/docker/embedding/models/
+.env*
+!.env.example
+!.env.test
+test-results/
+playwright-report/
+# 本机密钥/令牌目录（隧道令牌等，审查 P2-10）
+.secrets/
+dist-admin/

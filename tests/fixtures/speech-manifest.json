@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "description": "Task 19 语音评估夹具：ASR stub 转写 → 意图成功率、低置信度确认、ASR 失败兜底（§10.4 / §8）。",
+  "thresholds": {
+    "intentSuccessRate": 0.85,
+    "confirmationRate": 1,
+    "fallbackRate": 1
+  },
+  "samples": [
+    {
+      "id": "zh-hotel",
+      "locale": "zh-CN",
+      "transcript": "找宾馆 2026-10-10 2026-10-12",
+      "confidence": 0.93,
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "zh-food",
+      "locale": "zh-CN",
+      "transcript": "附近有什么餐馆可以吃饭",
+      "confidence": 0.92,
+      "expectedIntent": "find_food"
+    },
+    {
+      "id": "zh-product",
+      "locale": "zh-CN",
+      "transcript": "帮我找汽车配件",
+      "confidence": 0.9,
+      "expectedIntent": "search_product"
+    },
+    {
+      "id": "zh-order",
+      "locale": "zh-CN",
+      "transcript": "我的订单到哪了",
+      "confidence": 0.95,
+      "expectedIntent": "track_order"
+    },
+    {
+      "id": "ru-hotel",
+      "locale": "ru-RU",
+      "transcript": "найдите отель на 2026-10-10",
+      "confidence": 0.91,
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "ru-leisure",
+      "locale": "ru-RU",
+      "transcript": "нужен массаж и отдых",
+      "confidence": 0.9,
+      "expectedIntent": "find_leisure"
+    },
+    {
+      "id": "ru-human",
+      "locale": "ru-RU",
+      "transcript": "нужен оператор поддержки",
+      "confidence": 0.94,
+      "expectedIntent": "human_help"
+    },
+    {
+      "id": "kk-hotel",
+      "locale": "kk-KZ",
+      "transcript": "қонақүй бөлме керек",
+      "confidence": 0.9,
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "kk-food",
+      "locale": "kk-KZ",
+      "transcript": "мейрамхана тамақ керек",
+      "confidence": 0.9,
+      "expectedIntent": "find_food"
+    },
+    {
+      "id": "kk-nav",
+      "locale": "kk-KZ",
+      "transcript": "навигация бағыт керек",
+      "confidence": 0.9,
+      "expectedIntent": "navigate_merchant"
+    },
+    {
+      "id": "low-ru",
+      "locale": "ru-RU",
+      "transcript": "отель",
+      "confidence": 0.6,
+      "expectedIntent": null,
+      "requiresConfirmation": true
+    },
+    {
+      "id": "low-kk",
+      "locale": "kk-KZ",
+      "transcript": "демалыс",
+      "confidence": 0.55,
+      "expectedIntent": null,
+      "requiresConfirmation": true
+    },
+    {
+      "id": "fail-zh",
+      "locale": "zh-CN",
+      "transcript": "",
+      "confidence": 0,
+      "failure": "asr_failed",
+      "requiresFallback": true
+    }
+  ]
+}

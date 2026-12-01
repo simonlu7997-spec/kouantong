@@ -1,0 +1,42 @@
+{
+  "version": "v1",
+  "authoredAt": "2026-11-24",
+  "note": "商户语义检索评估集（合成文本，非真实用户数据）。依据任务书 §9：中文用例 + 等义俄语/哈萨克语 + 混语。断言的是受控语义，不是检索结果。",
+  "cases": [
+    { "id": "zh-hotel-01", "locale": "zh-CN", "domain": "hotel", "text": "找三床房", "expected": { "bedCount": 3, "noMerchantName": true, "noQuery": true } },
+    { "id": "ru-hotel-01", "locale": "ru-RU", "domain": "hotel", "text": "нужен номер с тремя кроватями", "expected": { "bedCount": 3, "noMerchantName": true, "noQuery": true } },
+    { "id": "kk-hotel-01", "locale": "kk-KZ", "domain": "hotel", "text": "үш төсекті бөлме керек", "expected": { "bedCount": 3, "noMerchantName": true, "noQuery": true } },
+
+    { "id": "zh-hotel-02", "locale": "zh-CN", "domain": "hotel", "text": "找三间房", "expected": { "roomCount": 3, "noBedCount": true, "noMerchantName": true } },
+    { "id": "zh-hotel-03", "locale": "zh-CN", "domain": "hotel", "text": "三个人住的房", "expected": { "guestCount": 3, "noBedCount": true, "noMerchantName": true } },
+    { "id": "zh-hotel-04", "locale": "zh-CN", "domain": "hotel", "text": "找三间双床房", "expected": { "roomCount": 3, "bedType": "twin", "noMerchantName": true } },
+
+    { "id": "zh-food-01", "locale": "zh-CN", "domain": "restaurant", "text": "找川菜", "expected": { "cuisine": "sichuan", "noQuery": true, "noMerchantName": true } },
+    { "id": "ru-food-01", "locale": "ru-RU", "domain": "restaurant", "text": "ищу сычуаньскую кухню", "expected": { "cuisine": "sichuan", "noQuery": true, "noMerchantName": true } },
+    { "id": "kk-food-01", "locale": "kk-KZ", "domain": "restaurant", "text": "сычуань асханасы керек", "expected": { "cuisine": "sichuan", "noQuery": true, "noMerchantName": true } },
+
+    { "id": "zh-food-02", "locale": "zh-CN", "domain": "restaurant", "text": "想吃牛肉面", "expected": { "offeringTerms": ["牛肉面"], "noQuery": true } },
+    { "id": "ru-food-02", "locale": "ru-RU", "domain": "restaurant", "text": "хочу лапшу с говядиной", "expected": { "cuisine": "noodle", "noMerchantName": true } },
+    { "id": "kk-food-02", "locale": "kk-KZ", "domain": "restaurant", "text": "сиыр еті кеспесі керек", "expected": { "cuisine": "noodle" } },
+
+    { "id": "zh-food-03", "locale": "zh-CN", "domain": "restaurant", "text": "找清真川菜", "expected": { "cuisine": "sichuan", "halal": true, "noQuery": true } },
+    { "id": "ru-food-03", "locale": "ru-RU", "domain": "restaurant", "text": "халяль сычуаньская кухня", "expected": { "cuisine": "sichuan", "halal": true } },
+    { "id": "zh-food-04", "locale": "zh-CN", "domain": "restaurant", "text": "八个人吃饭，要包间", "expected": { "partySize": 8, "privateRoom": true, "noQuery": true, "noMerchantName": true } },
+    { "id": "ru-food-04", "locale": "ru-RU", "domain": "restaurant", "text": "на восемь человек, отдельный кабинет", "expected": { "partySize": 8, "privateRoom": true } },
+
+    { "id": "zh-food-05", "locale": "zh-CN", "domain": "restaurant", "text": "老马牛肉面", "expected": { "merchantName": "老马牛肉面", "offeringTerms": ["牛肉面"] } },
+    { "id": "zh-food-06", "locale": "zh-CN", "domain": "restaurant", "text": "找新疆菜", "expected": { "cuisine": "xinjiang" } },
+    { "id": "zh-food-07", "locale": "zh-CN", "domain": "restaurant", "text": "想吃烤肉", "expected": { "cuisine": "barbecue" } },
+    { "id": "zh-food-08", "locale": "zh-CN", "domain": "restaurant", "text": "找火锅", "expected": { "cuisine": "hotpot" } },
+
+    { "id": "zh-leisure-01", "locale": "zh-CN", "domain": "leisure", "text": "找足疗", "expected": { "kind": "foot_massage", "noQuery": true, "noMerchantName": true } },
+    { "id": "ru-leisure-01", "locale": "ru-RU", "domain": "leisure", "text": "ищу массаж стоп", "expected": { "kind": "foot_massage" } },
+    { "id": "zh-leisure-02", "locale": "zh-CN", "domain": "leisure", "text": "找肩颈按摩", "expected": { "offeringTerms": ["肩颈按摩"], "noQuery": true } },
+    { "id": "zh-leisure-03", "locale": "zh-CN", "domain": "leisure", "text": "洗澡还能按摩", "expected": { "kindCodes": ["bathhouse", "massage"], "noMerchantName": true } },
+    { "id": "zh-leisure-04", "locale": "zh-CN", "domain": "leisure", "text": "打台球，能停大车", "expected": { "kind": "billiards", "parkingTag": "large_truck", "noQuery": true } },
+    { "id": "zh-leisure-05", "locale": "zh-CN", "domain": "leisure", "text": "边境足疗", "expected": { "merchantName": "边境足疗", "noKind": true } },
+    { "id": "zh-leisure-06", "locale": "zh-CN", "domain": "leisure", "text": "找边境足疗", "expected": { "merchantName": "边境足疗", "noKind": true } },
+    { "id": "mixed-leisure-01", "locale": "zh-CN", "domain": "leisure", "text": "足疗 массаж", "expected": { "kind": "foot_massage" } },
+    { "id": "mixed-food-01", "locale": "zh-CN", "domain": "restaurant", "text": "川菜 халяль", "expected": { "cuisine": "sichuan", "halal": true } }
+  ]
+}

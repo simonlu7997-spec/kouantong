@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编小二 · 霍尔果斯5000司机落地作战页</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231a4d3a'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23c9a961' font-family='serif' font-weight='700'>丝</text></svg>">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{
+  --ink:#1c1c1c; --ink-2:#3a3a3a; --ink-3:#6b6b6b;
+  --paper:#faf8f4; --paper-2:#f2ede3; --line:#d9d2c3;
+  --brand:#1a4d3a; --brand-2:#2d6b52; --gold:#c9a961; --gold-2:#a88845;
+  --red:#b5443a; --bg-card:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.7;font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:'Noto Serif SC',serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg,#0f2e22 0%,#1a4d3a 55%,#2d6b52 100%);
+  color:#f5efe0;padding:64px 0 60px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(201,169,97,.18) 0%, transparent 45%),
+    radial-gradient(circle at 8% 90%, rgba(201,169,97,.10) 0%, transparent 40%);
+  pointer-events:none;
+}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{
+  display:inline-block;letter-spacing:.25em;font-size:12px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:16px;border-left:2px solid var(--gold);padding-left:12px;
+}
+h1.title{font-family:'Noto Serif SC',serif;font-weight:900;font-size:40px;line-height:1.3;letter-spacing:.02em;margin-bottom:16px}
+h1.title em{color:var(--gold);font-style:normal}
+.hero .sub{font-size:16px;color:#d8cfb8;max-width:760px;line-height:1.8}
+.hero-meta{margin-top:30px;display:flex;flex-wrap:wrap;gap:26px;font-size:13px;color:#b8ad8f}
+.hero-meta span b{color:#f5efe0;font-weight:500}
+
+/* 数字条 */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px;
+}
+.kpi{
+  background:rgba(255,255,255,.06);border:1px solid rgba(245,239,224,.22);
+  padding:16px 18px;backdrop-filter:blur(2px);
+}
+.kpi .n{font-family:'Noto Serif SC',serif;font-size:26px;font-weight:900;color:#f5efe0;line-height:1.2}
+.kpi .n small{font-size:13px;font-weight:500;color:var(--gold)}
+.kpi .t{font-size:12px;color:#b8ad8f;margin-top:4px}
+
+/* SECTION */
+section{padding:54px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:none}
+.sec-head{margin-bottom:28px}
+.sec-num{font-family:'Noto Serif SC',serif;font-size:12px;color:var(--gold-2);letter-spacing:.3em;margin-bottom:8px}
+h2{font-family:'Noto Serif SC',serif;font-weight:700;font-size:28px;color:var(--brand);line-height:1.3}
+.sec-lead{margin-top:12px;font-size:15px;color:var(--ink-3);max-width:820px}
+h3{font-family:'Noto Serif SC',serif;font-weight:700;font-size:18px;color:var(--ink);margin:26px 0 10px}
+p{margin-bottom:12px;color:var(--ink-2)}
+.muted{color:var(--ink-3);font-size:12.5px}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;background:var(--bg-card);font-size:13.5px;table-layout:fixed;margin:18px 0}
+colgroup col{}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--brand);color:#f5efe0;font-weight:500;font-size:13px;letter-spacing:.03em}
+tbody tr:hover{background:#faf6ec}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:2px;font-weight:600;letter-spacing:.05em}
+.p0{background:var(--red);color:#fff}
+.p1{background:var(--gold);color:#fff}
+.src{display:block;font-size:11px;color:var(--ink-3);margin-top:4px;word-break:break-all}
+
+/* 时间轴 */
+.timeline{margin-top:22px}
+.tl-row{display:grid;grid-template-columns:110px 40px 1fr;gap:0;align-items:stretch}
+.tl-time{text-align:right;padding:16px 12px 16px 0;font-family:'Noto Serif SC',serif;color:var(--gold-2);font-weight:700;font-size:14px}
+.tl-axis{position:relative;display:flex;justify-content:center}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--brand);border:3px solid var(--gold);margin-top:20px;z-index:1}
+.tl-line{position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.tl-content{padding:12px 0 26px 22px}
+.tl-content .card{background:var(--bg-card);border:1px solid var(--line);padding:16px 20px}
+.tl-content h4{font-family:'Noto Serif SC',serif;font-size:16px;color:var(--brand);margin-bottom:6px}
+.tl-content .meta{font-size:12px;color:var(--ink-3);margin-bottom:8px}
+.tl-content ul{margin:4px 0 0 18px;font-size:13.5px;color:var(--ink-2)}
+.tl-content ul li{margin-bottom:3px}
+
+/* 提示框 */
+.callout{background:#f4f9f6;border-left:4px solid var(--brand);padding:14px 18px;margin:18px 0;font-size:14px;color:var(--ink-2)}
+.callout.warn{background:#fdf2ef;border-left-color:var(--red)}
+.callout.gold{background:#fbf6ea;border-left-color:var(--gold)}
+.callout b{color:var(--ink)}
+
+/* 双栏 */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px}
+
+/* 渠道卡 */
+.chan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.chan .c{background:var(--bg-card);border:1px solid var(--line);padding:16px 18px}
+.chan h4{font-size:14.5px;color:var(--ink);margin-bottom:6px;font-weight:600}
+.chan p{font-size:12.5px;color:var(--ink-3);margin:0;line-height:1.6}
+
+/* 图表 */
+.chart{width:100%;height:320px;margin-top:16px}
+
+/* 页脚 */
+footer{background:#0f2e22;color:#b8ad8f;padding:40px 0;margin-top:36px;font-size:12.5px}
+footer h4{color:#f5efe0;font-family:'Noto Serif SC',serif;margin-bottom:10px;font-size:14px}
+footer a{color:var(--gold);text-decoration:none;word-break:break-all}
+footer p{font-size:12.5px;color:#8a8069}
+
+/* 响应式 */
+@media (max-width:900px){
+  .wrap{padding:0 18px}
+  h1.title{font-size:29px}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .chan{grid-template-columns:repeat(2,1fr)}
+  .tl-row{grid-template-columns:84px 28px 1fr}
+  table,td,th{font-size:14px}
+  .src{font-size:12px}
+  /* 供给清单表：移动端转卡片式 */
+  table.cardify thead{display:none}
+  table.cardify, table.cardify tbody, table.cardify tr, table.cardify td{display:block;width:100%}
+  table.cardify tr{background:var(--bg-card);border:1px solid var(--line);margin-bottom:12px;padding:10px 14px}
+  table.cardify td{border-bottom:1px dashed var(--line);padding:8px 0 8px 0;position:relative;padding-left:86px;min-height:24px}
+  table.cardify td:last-child{border-bottom:none}
+  table.cardify td::before{
+    content:attr(data-label);position:absolute;left:0;top:8px;
+    font-size:12px;color:var(--ink-3);font-weight:500;width:80px;flex:none;
+  }
+}
+@media (max-width:560px){
+  .chan{grid-template-columns:1fr 1fr}
+  .kpi .n{font-size:21px}
+  h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">KHORGOS 5000 DRIVER PLAN · 2026 Q4</div>
+    <h1 class="title serif">编小二 · 霍尔果斯 <em>5000 卡车司机</em> 落地作战页</h1>
+    <p class="sub">
+      编小二 = <b style="color:#c9a961">三语 AI 助手（中/哈/俄）+ 自建口岸供给库</b>。
+      司机用任何方式说出需求，AI 秒回 3 个选择、一键打电话；供给自己建、数据自己控，不依赖大平台。
+      一页看清：市场盘子 → 产品形态 → 供给清单 → 首月计划 → 触达通道 → KPI 红线。
+    </p>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="n">940<small> 辆次/天</small></div><div class="t">官方日均货运车流（1-8月 22.88万辆次）</div></div>
+      <div class="kpi"><div class="n">2k–5k<small> 人/天</small></div><div class="t">口岸活跃司机（含等待/装卸/配套）</div></div>
+      <div class="kpi"><div class="n">≈1440<small> 万/月</small></div><div class="t">司机消费盘子（估算口径）</div></div>
+      <div class="kpi"><div class="n">5–8<small> 万/月</small></div><div class="t">小团队平台运营成本</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 1 产品形态 ===== -->
+<section id="product">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">01 / PRODUCT</div>
+      <h2>产品形态：三语 AI 助手，每次给司机 3 个选择</h2>
+      <p class="sec-lead">
+        不是"又一个分类列表"，是一个会说中/哈/俄三种语言的 AI 助手。
+        司机输入一句话 → AI 理解意图 → 从自建供给库检索 → 返回 3 个选择（卡片）→ 一键打电话。
+      </p>
+    </div>
+
+    <div class="callout">
+      <b>核心交互（三件事，缺一不可）：</b>
+      ① <b>三语对话</b>：中/哈/俄文字输入都行，AI 用司机自己的语言回答；
+      ② <b>每次 3 个选择</b>：卡片带电话/地址/停车/价格带，不多给不纠结；
+      ③ <b>一键打电话</b>：司机的最后一公里是电话，不是页面——任何推荐结果都附带电话直达。
+    </div>
+
+    <div class="callout gold">
+      <b>供给来源（和"爬大平台"划清界限）：</b>
+      核心供给是<b style="color:#1a4d3a">自建的霍尔果斯本地商家库</b>（90 家精录，含司机刚需的停车场/司机旅馆/快修/加水）；
+      冷启动阶段用<b style="color:#1a4d3a">高德地图 POI 开放 API</b> 自动拉口岸周边点位做种子，再人工核验。
+      不爬美团/携程/京东：数据错配、合规高风险、收不到钱、零壁垒。
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>司机输入示例（三语）</h3>
+        <table>
+          <colgroup><col style="width:38%"><col style="width:62%"></colgroup>
+          <thead><tr><th>语言</th><th>一句话需求</th></tr></thead>
+          <tbody>
+            <tr><td>中文</td><td>"找能停大车的宾馆，100 块左右"</td></tr>
+            <tr><td>俄语</td><td>"Где переночевать недалеко от границы?"</td></tr>
+            <tr><td>哈萨克语</td><td>"Шекараға жақын жерде түнейтін орын бар ма?"</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>AI 返回 3 个选择（卡片示例）</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>卡片字段</th></tr></thead>
+          <tbody>
+            <tr><td>商家名 · 距离口岸 X km · 价格带</td></tr>
+            <tr><td>停车场：可停 13 米半挂 · 24h 保安</td></tr>
+            <tr><td>电话：+86 XXX（一键拨打）</td></tr>
+            <tr><td>地址：霍尔果斯 XX 路 · 导航链接</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2 场景盘子 ===== -->
+<section id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">02 / MARKET</div>
+      <h2>先校准盘子：口岸真实流量 vs 5000 司机假设</h2>
+      <p class="sec-lead">
+        "每天 5000 司机"是合理的目标口径（含等待通关、装卸货、配套人群），
+        官方车流数据是更稳的底盘——按 940 辆次/天 × 每车 1–3 名司机 + 口岸滞留，2000–5000 人/天是站得住的。
+      </p>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:26%"><col style="width:44%"><col style="width:30%"></colgroup>
+      <thead><tr><th>官方数据（已查证）</th><th>数值</th><th>对编小二意味着什么</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="官方数据"><b>公路口岸货运车流（2026年1–8月）</b></td>
+          <td data-label="数值">22.88 万辆次，同比 +17.19%；另客运 2 万辆次 +11.14%<span class="src">来源：新华网新疆频道 / 自治区交通运输厅，2026-09</span></td>
+          <td data-label="意味着">日均约 940 辆次，增长确定性高，司机流量盘子只会变大</td>
+        </tr>
+        <tr>
+          <td data-label="官方数据"><b>商品车出口（2026年1–7月）</b></td>
+          <td data-label="数值">27.8 万辆，同比 +29.9%，全国最大商品车陆路口岸<span class="src">来源：天山网 / 霍尔果斯海关</span></td>
+          <td data-label="意味着">送车司机 + 口岸配套是稳定新增人群，车辆服务需求强</td>
+        </tr>
+        <tr>
+          <td data-label="官方数据"><b>通关效率（"公路口岸+属地直通"模式）</b></td>
+          <td data-label="数值">通关流程减少 60%、效率提升 80%、成本下降 50%<span class="src">来源：霍尔果斯市政府工作报告 2026.02</span></td>
+          <td data-label="意味着">司机过夜比例可能下降 → 餐饮/停车/快修更刚需，住宿按"中转休息"设计而非"长住"</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout gold">
+      <b>盘子的结论：</b>按 5000 司机/天、每人日均消费约 80–100 元估算，月消费盘子约
+      1400 万（餐饮 ≈600 万、住宿 ≈480 万、车辆服务 ≈225 万、休闲娱乐 ≈135 万）。
+      平台月成本只需 5–8 万——捕获 1% 即打平，5% 即盈利。真正要盯的不是"够不够"，而是"能不能触达"。
+    </div>
+
+    <div id="chart-market" class="chart"></div>
+    <p class="muted">口径说明：按 5000 人/天、40% 过夜、估算客单价计算，均为估算值，用于方向判断；上线后以真实埋点校准。</p>
+  </div>
+</section>
+
+<!-- ===== 2 商家供给清单 ===== -->
+<section id="supply">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">03 / SUPPLY</div>
+      <h2>商家供给清单：自建 90 家精录 + 高德 POI 冷启动</h2>
+      <p class="sec-lead">
+        供给是唯一壁垒——口岸商家信息别人抄不走。按"离司机近不近、愿不愿付费、好不好录"排序，
+        P0 品类首月必须签完，P1 品类第二个月补。冷启动用高德 POI 开放 API 拉种子数据，人工核验后入库。
+      </p>
+    </div>
+
+    <table class="cardify">
+      <colgroup><col style="width:14%"><col style="width:13%"><col style="width:16%"><col style="width:41%"><col style="width:16%"></colgroup>
+      <thead><tr><th>品类</th><th>目标数量</th><th>典型商家</th><th>怎么谈（权益 + 付费点）</th><th>优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td data-label="品类"><b>餐饮</b></td>
+          <td data-label="目标数量">30 家</td>
+          <td data-label="典型商家">清真餐厅、面馆、快餐、夜市摊</td>
+          <td data-label="怎么谈">免费入驻 + AI 导购优先曝光体验 1 个月；中/哈/俄三语菜单自动生成；司机到店扫码核销。<b>付费点</b>：¥99/月优先曝光、线索 5–10 元/条</td>
+          <td data-label="优先级"><span class="badge p0">P0</span></td>
+        </tr>
+        <tr>
+          <td data-label="品类"><b>住宿</b></td>
+          <td data-label="目标数量">15 家</td>
+          <td data-label="典型商家">司机旅馆、招待所、经济型酒店</td>
+          <td data-label="怎么谈">免费入驻 1 个月；多语言房源介绍；空房状态商家一键更新。<b>付费点</b>：¥199/月（AI 客服+优先展示）、预订佣金 5%</td>
+          <td data-label="优先级"><span class="badge p0">P0</span></td>
+        </tr>
+        <tr>
+          <td data-label="品类"><b>车辆服务</b></td>
+          <td data-label="目标数量">20 家</td>
+          <td data-label="典型商家">停车场、加油站、修理厂、轮胎/加水</td>
+          <td data-label="怎么谈">免费入驻；停车位余量实时显示；救援电话直达。<b>付费点</b>：¥99/月优先曝光、维修预约线索 ¥20/条</td>
+          <td data-label="优先级"><span class="badge p0">P0</span></td>
+        </tr>
+        <tr>
+          <td data-label="品类"><b>休闲娱乐</b></td>
+          <td data-label="目标数量">10 家</td>
+          <td data-label="典型商家">网吧、洗浴、台球、KTV</td>
+          <td data-label="怎么谈">打包入驻；夜间时段引流；多语言介绍。<b>付费点</b>：¥99/月</td>
+          <td data-label="优先级"><span class="badge p1">P1</span></td>
+        </tr>
+        <tr>
+          <td data-label="品类"><b>跨境服务</b></td>
+          <td data-label="目标数量">5 家</td>
+          <td data-label="典型商家">货代、报关行、换汇点</td>
+          <td data-label="怎么谈">免费入驻，作为"口岸服务"入口内容；不急于收费。<b>付费点</b>：Phase 2 按单 5%–10%</td>
+          <td data-label="优先级"><span class="badge p1">P1</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <b>录入底线：</b>每家商家至少录 8 个字段——名称、品类、电话、地址、营业时间、停车位、语言标签（中/哈/俄）、价格带。
+      宁缺毋滥：先 90 家精录，不要 500 家粗录。
+    </div>
+
+    <div class="callout gold">
+      <b>冷启动数据来源（合法优先）：</b>
+      ① 高德地图 POI 开放 API——拉口岸周边餐饮/住宿/汽修点位做种子，标注"POI 未核验"；
+      ② 人工实地核验补齐停车位、价格带、语言能力等 POI 没有的字段；
+      ③ <b style="color:#b5443a">不爬美团/携程/京东</b>——数据错配、合规高风险、商家不在自己平台收不到钱、无壁垒。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3 首月时间轴 ===== -->
+<section id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">04 / 30-DAY PLAN</div>
+      <h2>首月 4 周怎么走：只做 5 件事</h2>
+      <p class="sec-lead">
+        第一个月不写复杂后台、不做 App、不收司机钱。核心验证一个假设：
+        <b>司机愿意用自然语言找店，商家愿意为线索付费。</b>
+      </p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-time">第 1 周<br>踩点建名录</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>口岸实地走一圈 + 高德 POI 拉种子数据 + 司机通信状态调研</h4>
+            <div class="meta">产出：商家名录 Excel · 种子商户 10 家 · POI 种子清单 · 司机通信状态占比初判</div>
+            <ul>
+              <li>重点点位：查验场候检区、国际物流园装卸区、口岸停车场、国门景区周边、市区主干道</li>
+              <li>高德 POI 开放 API 拉口岸周边点位（餐饮/住宿/汽修），标注"未核验"</li>
+              <li>按品类分列，标注"是否愿意谈/有无多语言需求/停车条件"；锁定 10 家种子商户</li>
+              <li><b>顺带统计司机通信状态</b>（有中国卡 / 哈国号漫游 / 仅口岸 WiFi）——直接决定短信和电话通道投入，此项无公开数据，必须实地问</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 2 周<br>供给入库</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>50 家精录入库 + AI 批量生成三语介绍</h4>
+            <div class="meta">产出：50 家结构化商家 · 三语介绍文案 · H5 对话 demo 跑通</div>
+            <ul>
+              <li>用 LLM 把名录批量抽成结构化字段，人工抽检 20%</li>
+              <li>POI 种子数据人工核验（电话/营业状态/停车），补齐后并入商家库</li>
+              <li>AI 生成中/俄/哈三语店铺介绍；最小对话闭环：输入"找酒店" → 输出 3 张卡片 + 电话</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 3 周<br>司机触达</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>四通道触达试点：H5 二维码 + 短信号 + 热线号 + 物流合作</h4>
+            <div class="meta">产出：触达司机 1000+ · 收集 50 条真实需求</div>
+            <ul>
+              <li>三语 H5 链接/二维码（免安装，任何浏览器可开）+ 短信号 + 热线号，印在卡片上</li>
+              <li>中/哈/俄三语物料贴在查验场、物流园、停车场；加油站/加水点放卡片</li>
+              <li>和 2–3 家物流/货代公司谈司机群接入（一次性打通 500–1000 司机）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time">第 4 周<br>付费试点</div>
+        <div class="tl-axis"><div class="tl-line"></div><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="card">
+            <h4>10 家商家付费试点 + 首月复盘</h4>
+            <div class="meta">产出：付费商家 ≥10 家 · 线索看板 · 下月计划</div>
+            <ul>
+              <li>从 50 家里挑 10 家谈 ¥99/月优先曝光，给出"线索看板"说服</li>
+              <li>验证付费意愿（哪怕只收 1 家，也是最有价值的信号）</li>
+              <li>复盘：触达率、转化率、翻译修改率三项核心指标</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 触达方案 ===== -->
+<section id="reach">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">05 / REACH</div>
+      <h2>司机怎么触达：三类司机 × 通道可达性</h2>
+      <p class="sec-lead">
+        哈国司机不是统一的"有中国号"人群，是三类通信状态（有中国卡 / 哈国号漫游 / 仅口岸 WiFi）。
+        <b>H5 网页是唯一三类全覆盖的通道</b>——它是真正的主通道；短信只对有中国卡的司机有效；
+        电话对前两类有效；微信是增强。
+      </p>
+    </div>
+
+    <div class="chan">
+      <div class="c">
+        <h4>① 三语 H5 网页 · 唯一全员覆盖</h4>
+        <p>一个二维码/链接，任何手机浏览器可开（Chrome/Safari/微信内都行），免安装。有数据流量或口岸 WiFi 就能用，A/B/C 三类司机全部可达。</p>
+      </div>
+      <div class="c">
+        <h4>② 短信 AI · 仅对有中国卡的司机</h4>
+        <p>司机发短信"找住宿 300元"到短信号，AI 回短信发来 3 家商家卡片。仅对已办中国卡（含电信外籍卡）的司机有效；哈国号漫游发国际短信偏贵。</p>
+      </div>
+      <div class="c">
+        <h4>③ 电话热线 · 对 A/B 两类有效</h4>
+        <p>司机打电话，AI 实时把俄/哈语转成中文给商家、把商家回答转回司机母语。哈国号漫游拨打≈1.5 元/分钟可接受；仅口岸 WiFi 的司机无法使用。</p>
+      </div>
+      <div class="c">
+        <h4>④ 微信小程序 · 增强</h4>
+        <p>给愿意装微信的司机（跑中国线的中亚司机很多有微信，官方有中哈海关电子排队先例；境外号可注册微信）。非必需。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>触达物料三件套：</b>三语 H5 二维码（主）+ 热线号码 + 短信号码，印在同一张卡片上；
+      贴在查验场候检区、物流园装卸区、口岸停车场、加油站/加水点；随车物料和司机群接入批量触达。
+      商家店招贴"编小二司机入口"码，扫码即用、曝光回流。
+    </div>
+
+    <div class="callout warn">
+      <b>红线：</b>WhatsApp/Telegram 在中国大陆网络环境下不可用/不稳定，编小二<b style="color:#b5443a">不依赖任何国外 IM</b>。
+      <b>不做"人人有中国号"假设</b>——短信/电话通道按实际占比投放，主通道永远是 H5。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6 数据沉淀 ===== -->
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">06 / DATA FLYWHEEL</div>
+      <h2>数据沉淀：不注册也攒数据，多标识锚点分级画像</h2>
+      <p class="sec-lead">
+        C 端零门槛 ≠ 零数据。四通道每次交互自动打点，身份用多标识锚点渐进收集，
+        AI 消费分析按画像完整度分级使用——不等全量注册，从第 1 天就开始攒。
+      </p>
+    </div>
+
+    <div class="callout gold">
+      <b>多标识锚点（不假设人人有中国号）：</b>
+      visitor_id（H5 全员）· openid（有微信者）· 中国手机号（A 类：有中国卡）· 哈国号码（B 类：漫游）。
+      谁有就用谁，跨通道用锚点合并成同一用户档案；画像完整度按标识数量分级。
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>沉淀什么（三层数据逐级升级）</h3>
+        <table>
+          <colgroup><col style="width:34%"><col style="width:66%"></colgroup>
+          <thead><tr><th>层级</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>① 行为事件流</td><td>第 1 天就有：问了什么 · 点了哪个 · 打给谁 · 停留多久</td></tr>
+            <tr><td>② 需求意图库</td><td>第 1 个月：住宿/餐饮/修车/停车，按品类、时段、语言聚合</td></tr>
+            <tr><td>③ 用户画像</td><td>对话中自然收集：线路 · 车型 · 语言 · 价格带 · 到口岸频次</td></tr>
+            <tr><td>④ 消费轨迹</td><td>Phase 2 交易上线后：真实消费金额/频次/商家归属</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>AI 消费分析三件输出</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>输出</th></tr></thead>
+          <tbody>
+            <tr><td><b>需求热度</b>：口岸司机真实需求结构（3 个月可出，仅行为层即可）</td></tr>
+            <tr><td><b>消费画像</b>：按线路/车型/语言的消费特征（6 个月可出，需叠加画像层）</td></tr>
+            <tr><td><b>个性化推荐</b>：老司机再到口岸，AI 记得偏好直接推（数据飞轮闭环）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <b>合规底线：</b>去标识化/匿名数据直接可用于分析；用手机号建画像需在首次交互给一句告知（"我们将记录偏好以提供更好服务"）。
+      首月埋点（H5/小程序打点代码）是必须项，不是功能——现在不做，三个月后没数据。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 7 收钱模式 ===== -->
+<section id="monetize">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">07 / MONETIZATION</div>
+      <h2>怎么跟商家收钱：三模式 + 分品类判断</h2>
+      <p class="sec-lead">
+        司机不过你的手付钱，所以 H5 阶段卖"可见性"和"线索"，不卖"交易"。
+        小程序能打通支付分账，但佣金真正成立靠"品类自带在线交易理由"，不是靠平台形态。
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>三种收钱模式（按先后）</h3>
+        <table>
+          <colgroup><col style="width:36%"><col style="width:64%"></colgroup>
+          <thead><tr><th>模式</th><th>怎么收</th></tr></thead>
+          <tbody>
+            <tr><td><b>① 订阅费</b><br>首月就能收</td><td>¥99–299/月 = 优先曝光 + 专属卡片 + 线索看板 + 三语物料。卖的是"位置"，不需要证明成交</td></tr>
+            <tr><td><b>② 线索费</b><br>第 2–3 月可上</td><td>商家用你给的虚拟号接单，每个有效电话（≥30 秒）计一条线索。通话记录就是证据，类比房产端口费</td></tr>
+            <tr><td><b>③ 交易佣金</b><br>Phase 2 再说</td><td>小程序内下单支付，微信支付分账抽 5–10%。前提：品类自带在线交易理由（住宿预订/维修预约）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>分品类判断：哪些能抽佣</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>品类</th></tr></thead>
+          <tbody>
+            <tr><td><b>可预订型（能抽佣）</b>：住宿预订、维修/补胎预约——司机先在线订，有真实价值，Phase 2 按单 5–10%</td></tr>
+            <tr><td><b>到店现付型（抽不到）</b>：快餐、停车、加水、洗浴、台球——司机到了就付现金，交易不经过你，收订阅费+线索费</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout gold">
+      <b>收钱的地基是"证据"：</b>商家凭什么续费？靠线索看板——商家后台/每日微信消息看到
+      "今天 12 个司机查到你、3 个打了电话"。没有证据，月费就是"买了个寂寞"，不会续。
+      <b style="color:#1a4d3a">线索看板不是增值功能，是收钱的地基，首月必须交付。</b>
+    </div>
+
+    <div class="callout warn">
+      <b>佣金时机判断：</b>首月到第三个月不碰交易佣金，专心把"订阅费 + 线索费 + 线索看板"跑通；
+      <b style="color:#1a4d3a">住宿预订单独拎出来做第一个可交易品类</b>——司机有订房需求、商家有接单意愿，不用教育市场。
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 KPI 与红线 ===== -->
+<section id="kpi">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num">08 / KPI &amp; RED LINES</div>
+      <h2>首月成败标准 + 六条红线</h2>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>首月 5 项 KPI</h3>
+        <table>
+          <colgroup><col style="width:52%"><col style="width:48%"></colgroup>
+          <thead><tr><th>指标</th><th>目标</th></tr></thead>
+          <tbody>
+            <tr><td>签约入驻商家</td><td>50 家</td></tr>
+            <tr><td>精录入库商家</td><td>90 家</td></tr>
+            <tr><td>触达司机（扫码/入群）</td><td>3000+</td></tr>
+            <tr><td>查询 → 联系转化率</td><td>≥ 15%</td></tr>
+            <tr><td>付费试点商家</td><td>≥ 10 家</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>六条红线（不做）</h3>
+        <table>
+          <colgroup><col style="width:100%"></colgroup>
+          <thead><tr><th>红线</th></tr></thead>
+          <tbody>
+            <tr><td><b>不爬美团/携程/京东</b>——数据错配、合规高风险、商家不在自己平台收不到钱、零壁垒</td></tr>
+            <tr><td>不自建配送/车队——司机自己开车到店，不需要骑手体系</td></tr>
+            <tr><td>不做原生 App——三语 H5 网页为主通道（免安装），小程序只是增强</td></tr>
+            <tr><td>不向司机收费——C 端永远免费，变现只走商家</td></tr>
+            <tr><td>不依赖国外 IM（WhatsApp/Telegram）——国内网络不可用，靠 H5 网页兜底</td></tr>
+            <tr><td><b>不做"人人有中国号"假设</b>——短信/电话按实际占比投放，锚点多标识并存，不等注册</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <h4>数据来源与口径说明</h4>
+    <p>
+      官方数据（已查证）：霍尔果斯公路口岸 2026 年 1–8 月货运出入境车辆 22.88 万辆次、客运 2 万辆次（新华网新疆频道 / 自治区交通运输厅）；
+      1–7 月出口商品车 27.8 万辆（天山网 / 霍尔果斯海关）；通关效率提升数据（霍尔果斯市政府工作报告 2026.02）；
+      中哈海关电子排队微信小程序（中俄双语，中国一带一路网 2025.11）；境外来疆人员可持境外手机号注册微信并绑定境外卡支付（人民银行新疆分行）；
+      哈国司机通信状态：有中国卡者为"部分"（个例采访+口岸电信外籍办卡服务佐证，澎湃新闻 2024.11，办卡比例无官方数字）、
+      哈国号漫游资费（Beeline Kazakhstan / Kcell 官方资费页）、口岸千兆跨境专线 WiFi（中国电信，澎湃新闻 2024.11）——
+      三类司机占比为定性判断，首月实地调研校准；
+      境外支付：境外手机号可注册微信支付、绑定 Visa/Mastercard、接入哈萨克斯坦等 12 国 31 个境外钱包（人民银行新疆分行）。
+      收钱模式（订阅费/线索费/交易佣金）为商业模式设计，佣金可行性依赖品类交易闭环，首月以订阅费+线索费验证。
+      市场规模为估算口径（按 5000 人/天、40% 过夜、分类客单价测算），用于方向判断，上线后以真实埋点校准。
+      供给冷启动计划使用高德地图 POI 开放 API，种子数据标注"未核验"，人工核验后入库；不爬取美团/携程/京东等平台数据。
+      本页为内部执行参考，不构成投资建议。
+    </p>
+  </div>
+</footer>
+
+<script>
+// ===== 消费盘子图表 =====
+(function(){
+  var el = document.getElementById('chart-market');
+  if(!el || typeof echarts === 'undefined') return;
+  var chart = echarts.init(el);
+  chart.setOption({
+    title:{text:'5000 司机/天 · 月消费盘子构成（估算）',left:'center',textStyle:{fontSize:14,color:'#1a4d3a',fontFamily:'Noto Serif SC'}},
+    tooltip:{trigger:'axis',triggerOn:'click',renderMode:'richText',confine:true},
+    grid:{left:60,right:30,top:56,bottom:56},
+    xAxis:{type:'category',data:['餐饮','住宿','车辆服务','休闲娱乐'],axisLabel:{fontSize:12,color:'#3a3a3a'}},
+    yAxis:{type:'value',name:'万元/月',axisLabel:{fontSize:11,color:'#6b6b6b'}},
+    series:[{
+      type:'bar',
+      data:[{value:600,itemStyle:{color:'#1a4d3a'}},{value:480,itemStyle:{color:'#2d6b52'}},{value:225,itemStyle:{color:'#c9a961'}},{value:135,itemStyle:{color:'#a88845'}}],
+      label:{show:true,position:'top',fontSize:11,color:'#1a1a1a',formatter:'{c} 万'},
+      barWidth:'45%'
+    }]
+  });
+  window.addEventListener('resize',function(){chart.resize()});
+})();
+</script>
+
+</body>
+</html>

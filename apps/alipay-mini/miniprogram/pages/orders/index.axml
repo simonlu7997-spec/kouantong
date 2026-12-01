@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="muted">{{title}}</view>
+  <view class="card">
+    <view class="{{activeType === 'hotel' ? 'btn' : 'btn btn--ghost'}}" data-type="hotel" onTap="switchTab">{{hotelTabLabel}}</view>
+    <view class="{{activeType === 'shopping' ? 'btn' : 'btn btn--ghost'}}" data-type="shopping" onTap="switchTab">{{shoppingTabLabel}}</view>
+  </view>
+  <view a:if="{{loading}}" class="muted">{{title}}…</view>
+  <view a:if="{{showEmpty}}" class="notice">{{emptyText}}</view>
+  <view a:if="{{error}}" class="error">{{error}}</view>
+  <view class="list-item" a:for="{{items}}" a:key="orderId" data-id="{{item.orderId}}" data-type="{{item.type}}" onTap="openDetail">
+    <view class="card__title">{{item.orderNo}}</view>
+    <view class="card__desc">{{item.statusText}}</view>
+    <view class="card__price">{{item.amountText}}</view>
+  </view>
+</view>

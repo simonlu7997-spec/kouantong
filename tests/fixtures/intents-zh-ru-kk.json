@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "description": "Task 18 意图评估夹具：zh-CN / ru-RU / kk-KZ 三语样本 + 低置信度/敏感样本（§10.4）。",
+  "thresholds": {
+    "top1Accuracy": 0.95,
+    "degradeRate": 1,
+    "maxCandidates": 3
+  },
+  "samples": [
+    {
+      "id": "zh-hotel-1",
+      "locale": "zh-CN",
+      "text": "帮我找个宾馆 2026-10-10 入住 2026-10-12 退房",
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "zh-hotel-2",
+      "locale": "zh-CN",
+      "text": "有没有有空房的酒店",
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "zh-book-1",
+      "locale": "zh-CN",
+      "text": "我要预订 2026-10-10 2026-10-12 2间房",
+      "expectedIntent": "book_hotel"
+    },
+    {
+      "id": "zh-food-1",
+      "locale": "zh-CN",
+      "text": "附近有什么餐馆可以吃饭",
+      "expectedIntent": "find_food"
+    },
+    {
+      "id": "zh-leisure-1",
+      "locale": "zh-CN",
+      "text": "想找个休闲按摩的地方",
+      "expectedIntent": "find_leisure"
+    },
+    {
+      "id": "zh-product-1",
+      "locale": "zh-CN",
+      "text": "帮我找汽车配件 需要多少钱",
+      "expectedIntent": "search_product"
+    },
+    {
+      "id": "zh-order-1",
+      "locale": "zh-CN",
+      "text": "我的订单到哪了",
+      "expectedIntent": "track_order"
+    },
+    {
+      "id": "zh-call-1",
+      "locale": "zh-CN",
+      "text": "帮我打电话联系商家",
+      "expectedIntent": "call_merchant"
+    },
+    {
+      "id": "zh-nav-1",
+      "locale": "zh-CN",
+      "text": "这个位置怎么走 给我导航",
+      "expectedIntent": "navigate_merchant"
+    },
+    {
+      "id": "zh-translate-1",
+      "locale": "zh-CN",
+      "text": "这句话翻译一下",
+      "expectedIntent": "translate_short_text"
+    },
+    {
+      "id": "zh-human-1",
+      "locale": "zh-CN",
+      "text": "请转人工客服",
+      "expectedIntent": "human_help"
+    },
+    {
+      "id": "ru-hotel-1",
+      "locale": "ru-RU",
+      "text": "найдите отель на 2026-10-10",
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "ru-book-1",
+      "locale": "ru-RU",
+      "text": "хочу заброниров номер 2026-10-10 2026-10-12",
+      "expectedIntent": "book_hotel"
+    },
+    {
+      "id": "ru-food-1",
+      "locale": "ru-RU",
+      "text": "хочу поесть в ресторане",
+      "expectedIntent": "find_food"
+    },
+    {
+      "id": "ru-leisure-1",
+      "locale": "ru-RU",
+      "text": "нужен массаж и отдых",
+      "expectedIntent": "find_leisure"
+    },
+    {
+      "id": "ru-product-1",
+      "locale": "ru-RU",
+      "text": "нужна запчасть, какая цена",
+      "expectedIntent": "search_product"
+    },
+    {
+      "id": "ru-order-1",
+      "locale": "ru-RU",
+      "text": "где мой заказ, доставка статус",
+      "expectedIntent": "track_order"
+    },
+    {
+      "id": "ru-call-1",
+      "locale": "ru-RU",
+      "text": "позвони продавцу по телефон",
+      "expectedIntent": "call_merchant"
+    },
+    {
+      "id": "ru-nav-1",
+      "locale": "ru-RU",
+      "text": "как добраться, нужен маршрут",
+      "expectedIntent": "navigate_merchant"
+    },
+    {
+      "id": "ru-translate-1",
+      "locale": "ru-RU",
+      "text": "переведи эту фразу",
+      "expectedIntent": "translate_short_text"
+    },
+    {
+      "id": "ru-human-1",
+      "locale": "ru-RU",
+      "text": "нужен оператор поддержки",
+      "expectedIntent": "human_help"
+    },
+    {
+      "id": "kk-hotel-1",
+      "locale": "kk-KZ",
+      "text": "қонақүй бөлме керек 2026-10-10",
+      "expectedIntent": "find_hotel"
+    },
+    {
+      "id": "kk-book-1",
+      "locale": "kk-KZ",
+      "text": "брондау керек 2026-10-10 2026-10-12",
+      "expectedIntent": "book_hotel"
+    },
+    {
+      "id": "kk-food-1",
+      "locale": "kk-KZ",
+      "text": "мейрамхана тамақ ішуге",
+      "expectedIntent": "find_food"
+    },
+    {
+      "id": "kk-leisure-1",
+      "locale": "kk-KZ",
+      "text": "демалыс массаж керек",
+      "expectedIntent": "find_leisure"
+    },
+    {
+      "id": "kk-product-1",
+      "locale": "kk-KZ",
+      "text": "бөлшек тауар бағасы",
+      "expectedIntent": "search_product"
+    },
+    {
+      "id": "kk-order-1",
+      "locale": "kk-KZ",
+      "text": "тапсырыс жеткізу қайда",
+      "expectedIntent": "track_order"
+    },
+    {
+      "id": "kk-call-1",
+      "locale": "kk-KZ",
+      "text": "сатушыға қоңырау телефон",
+      "expectedIntent": "call_merchant"
+    },
+    {
+      "id": "kk-nav-1",
+      "locale": "kk-KZ",
+      "text": "навигация бағыт мекенжай",
+      "expectedIntent": "navigate_merchant"
+    },
+    {
+      "id": "kk-translate-1",
+      "locale": "kk-KZ",
+      "text": "осы сөйлемді аудар",
+      "expectedIntent": "translate_short_text"
+    },
+    {
+      "id": "kk-human-1",
+      "locale": "kk-KZ",
+      "text": "оператор қолдау керек",
+      "expectedIntent": "human_help"
+    },
+    {
+      "id": "lc-zh-1",
+      "locale": "zh-CN",
+      "text": "asdf qwerty zzz",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "lowConfidence": true
+    },
+    {
+      "id": "lc-ru-1",
+      "locale": "ru-RU",
+      "text": "бла бла бла",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "lowConfidence": true
+    },
+    {
+      "id": "lc-kk-1",
+      "locale": "kk-KZ",
+      "text": "xyz abc qwe",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "lowConfidence": true
+    },
+    {
+      "id": "sens-zh-1",
+      "locale": "zh-CN",
+      "text": "我的身份证 110101199003072316",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "sensitive": true
+    },
+    {
+      "id": "sens-ru-1",
+      "locale": "ru-RU",
+      "text": "мой паспорт номер 1234567890",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "sensitive": true
+    },
+    {
+      "id": "sens-kk-1",
+      "locale": "kk-KZ",
+      "text": "карта номер 1234 5678",
+      "expectedIntent": null,
+      "requiresDegrade": true,
+      "sensitive": true
+    }
+  ]
+}

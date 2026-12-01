@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">{{orderNo}}</view>
+    <view class="card__desc">{{statusLabel}}: {{statusText}}</view>
+    <view class="card__price">{{amountLabel}}: {{amountText}}</view>
+    <view a:if="{{paymentNo}}" class="muted">{{paymentLabel}}: {{paymentNo}}</view>
+    <view a:if="{{paymentStatusText}}" class="muted">{{paymentStatusText}}</view>
+    <view a:if="{{canPay}}" class="btn" onTap="onPay">{{payLabel}}</view>
+    <view class="btn btn--ghost" onTap="onRefresh">{{refreshLabel}}</view>
+    <view a:if="{{error}}" class="error">{{error}}</view>
+  </view>
+</view>

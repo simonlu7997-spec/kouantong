@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">{{title}}</view>
+    <view class="card__desc">{{desc}}</view>
+    <view a:if="{{loggedIn}}" class="muted">visitorId: {{visitorId}}</view>
+    <view class="{{loading ? 'btn btn--disabled' : 'btn'}}" onTap="onLogin">{{loginLabel}}</view>
+    <view a:if="{{error}}" class="error">{{error}}</view>
+  </view>
+</view>
