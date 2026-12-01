@@ -1,0 +1,53 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CHAT_SESSION_KEY, clearChatSession, loadChatSession, saveChatSession } from '../src/lib/chat-session.ts';
+
+function fakeStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() { return map.size; },
+    clear: () => map.clear(),
+    getItem: (key: string) => map.get(key) ?? null,
+    key: (index: number) => Array.from(map.keys())[index] ?? null,
+    removeItem: (key: string) => { map.delete(key); },
+    setItem: (key: string, value: string) => { map.set(key, value); },
+  } as Storage;
+}
+
+describe('chat-session', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('保存后可读回，且带语言', () => {
+    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
+    saveChatSession('ru-RU', 'conv-1');
+    expect(loadChatSession('ru-RU')).toEqual({ conversationId: 'conv-1', locale: 'ru-RU' });
+  });
+
+  it('空 id 不写入', () => {
+    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
+    saveChatSession('zh-CN', '   ');
+    expect(loadChatSession('zh-CN')).toBeNull();
+  });
+
+  it('脏数据返回 null 而不是抛错', () => {
+    const store = fakeStorage();
+    store.setItem(CHAT_SESSION_KEY, 'not-json');
+    vi.stubGlobal('window', { sessionStorage: store });
+    expect(loadChatSession('zh-CN')).toBeNull();
+  });
+
+  it('清除后读不到', () => {
+    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
+    saveChatSession('zh-CN', 'conv-2');
+    clearChatSession();
+    expect(loadChatSession('zh-CN')).toBeNull();
+  });
+
+  it('没有 window（SSR/测试环境）时安全降级', () => {
+    vi.stubGlobal('window', undefined);
+    expect(loadChatSession('zh-CN')).toBeNull();
+    expect(() => saveChatSession('zh-CN', 'conv-3')).not.toThrow();
+    expect(() => clearChatSession()).not.toThrow();
+  });
+});

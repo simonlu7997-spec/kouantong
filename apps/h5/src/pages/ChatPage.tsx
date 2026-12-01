@@ -13,6 +13,7 @@ import { PromotionCard, type PromotionCardData } from '../components/PromotionCa
 import { collectMapItems } from '../lib/map-results.ts';
 import { openNavigationForItem } from '../lib/navigation.ts';
 import { detailPathForChoice } from '../lib/choice-detail-path.ts';
+import { clearChatSession, loadChatSession, saveChatSession } from '../lib/chat-session.ts';
 import {
   apiFetch,
   ensureAnonymousSession,
@@ -44,6 +45,12 @@ interface ChatMessage {
   id: string;
   role: 'assistant' | 'user' | 'system';
   text: string;
+}
+
+/** GET /conversations/:id 的返回：用于切换页面回来时回放历史。 */
+interface ConversationHistory {
+  conversation: { conversationId: string; locale: string; state: string; status: string };
+  messages: Array<{ messageId: string; role: string; text: string; createdAt: string }>;
 }
 
 interface PendingTranscript {
@@ -105,10 +112,47 @@ export function ChatPage() {
     setMessages((previous) => [...previous, message]);
   }, []);
 
+  // 进入页面时恢复上次会话：切换 Tab 后回来不丢对话记录。
   useEffect(() => {
-    setMessages([{ id: idOf('welcome'), role: 'assistant', text: t('app.tagline') }]);
+    let cancelled = false;
+    const welcome = (): ChatMessage[] => [
+      { id: idOf('welcome'), role: 'assistant', text: t('app.tagline') },
+    ];
     configureAnalyticsLocale(locale);
-    // 仅在语言切换时重置欢迎语，保留历史消息。
+
+    const stored = loadChatSession(locale);
+    if (!stored) {
+      setMessages(welcome());
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    void (async () => {
+      try {
+        await ensureAnonymousSession(locale);
+        const history = await apiFetch<ConversationHistory>('/conversations/' + stored.conversationId);
+        if (cancelled) return;
+        const restored: ChatMessage[] = history.messages
+          .filter((message) => message.role === 'user' || message.role === 'assistant' || message.role === 'system')
+          .map((message) => ({
+            id: message.messageId,
+            role: message.role as ChatMessage['role'],
+            text: message.text,
+          }));
+        setConversationId(history.conversation.conversationId);
+        setMessages(restored.length > 0 ? restored : welcome());
+      } catch {
+        if (cancelled) return;
+        // 会话已失效/无权访问：清掉记忆，回到新会话。
+        clearChatSession();
+        setMessages(welcome());
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [locale]);
 
   useEffect(() => {
@@ -125,6 +169,8 @@ export function ChatPage() {
       body: { locale, channel: 'h5' },
     });
     setConversationId(created.conversationId);
+    // 记住会话：切换页面回来时据此回放历史。
+    saveChatSession(locale, created.conversationId);
     // 漏斗归并：会话建立后把埋点 session 切到 conversationId，使后续步骤落在同一 session。
     setAnalyticsSession(created.conversationId);
     track(H5_ANALYTICS_EVENT.conversationStarted, { channel: 'h5' });
