@@ -46,6 +46,13 @@ export interface CreateTradeInput {
   buyerId?: string | null;
   returnPath: string;
   notifyUrl?: string | null;
+  /**
+   * 支付发起方式：jsapi=小程序内（alipay.trade.create，需 buyer_id）；
+   * wap=H5 手机网站支付（alipay.trade.wap.pay，返回收银台 URL）。默认 jsapi。
+   */
+  tradeType?: 'jsapi' | 'wap';
+  /** wap 模式下的同步回跳地址；缺省由适配器按 returnPath 拼接。 */
+  returnUrl?: string | null;
   expiresAt: Date;
   splitPlan?: SplitPlan | null;
 }
@@ -121,7 +128,8 @@ export interface VerifiedPaymentNotification {
  */
 export interface PaymentPort {
   createTrade(input: CreateTradeInput): Promise<{
-    providerTradeNo: string;
+    /** wap 模式在支付前拿不到支付宝交易号，返回 null，待异步通知回填。 */
+    providerTradeNo: string | null;
     clientParams: Record<string, string>;
     expiresAt: string;
   }>;

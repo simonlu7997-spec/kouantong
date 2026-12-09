@@ -12,6 +12,7 @@ import {
   createAlipayProvider,
   fenToYuan,
   signContent,
+  stringifyBizContent,
   verifyContent,
   yuanToFen,
 } from '../../packages/adapters/src/alipay/index.ts';
@@ -62,9 +63,25 @@ describe('RSA2 签名工具（node:crypto）', () => {
     expect(verifyContent(content + 'x', signature, publicKey, 'RSA2')).toBe(false);
   });
 
-  it('剔除 sign / sign_type / 空值并按 ASCII 升序拼接', () => {
+  it('API 请求签名：剔除 sign/空值，保留 sign_type，按 ASCII 升序拼接', () => {
     const canonical = canonicalizeParams({ sign: 's', sign_type: 'RSA2', b: '2', a: '1', nil: undefined, blank: '' });
+    expect(canonical).toBe('a=1&b=2&sign_type=RSA2');
+  });
+
+  it('异步通知验签：sign 与 sign_type 都剔除', () => {
+    const canonical = canonicalizeParams(
+      { sign: 's', sign_type: 'RSA2', b: '2', a: '1', nil: undefined, blank: '' },
+      { excludeSignType: true },
+    );
     expect(canonical).toBe('a=1&b=2');
+  });
+
+  it('biz_content 序列化把非 ASCII 转成 \\uXXXX（避免 POST 表单验签失败）', () => {
+    const json = stringifyBizContent({ out_trade_no: 'A1', refund_reason: '联调测试退款', amount: '0.01' });
+    expect(json).toContain('\\u8054');
+    expect(/[\u4e00-\u9fff]/.test(json)).toBe(false);
+    expect(JSON.parse(json).refund_reason).toBe('联调测试退款');
+    expect(JSON.parse(json).amount).toBe('0.01');
   });
 
   it('元/分换算不丢精度', () => {

@@ -44,6 +44,8 @@ export interface ProductDetailRecord {
   productId: string;
   sourcePlatform: string;
   sourceProductId: string;
+  /** 官方源链接（目录商品 fallback 详情用）。 */
+  sourceUrl: string;
   titleZh: string;
   imageUrl: string | null;
   /** 商品图集（来自 products.attributes.gallery，用于详情页轮播）。 */
@@ -383,6 +385,7 @@ export class KyselyProductDetailRepository {
       productId: product.id,
       sourcePlatform: product.source_platform,
       sourceProductId: product.source_product_id,
+      sourceUrl: product.source_url,
       titleZh: product.title_zh,
       imageUrl: product.image_url ?? null,
       galleryUrls: (() => {

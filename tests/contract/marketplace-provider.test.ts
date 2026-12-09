@@ -83,10 +83,11 @@ describe('Provider 工厂：stub/real 切换与缺配置失败', () => {
   });
 
   it('未注册适配器的平台直接抛错', () => {
+    // 注意：pdd / jd 自 2026-12-06 起已注册适配器，这里改用仍未注册的平台码。
     expect(() =>
       createMarketplaceProvider({
         mode: 'stub',
-        platform: 'pdd',
+        platform: 'shein',
         gatewayUrl: 'https://example.com',
       }),
     ).toThrow(MarketplaceProviderError);

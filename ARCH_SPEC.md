@@ -181,10 +181,11 @@
 
 ### 3.2 商品平台配置约定
 
-- 1688 与淘宝属于不同开放平台，凭据必须按平台独立注入，最终环境变量名固定为：`MARKETPLACE_1688_APP_KEY`、`MARKETPLACE_1688_APP_SECRET`、`MARKETPLACE_TAOBAO_APP_KEY`、`MARKETPLACE_TAOBAO_APP_SECRET`；禁止继续使用可被两个平台共享或覆盖的单一 `MARKETPLACE_APP_KEY` / `MARKETPLACE_APP_SECRET`。
-- Marketplace 工厂必须接收 `source`，先按 §6.2 `source_platforms` 注册表确认平台已启用且存在对应适配器，再选择该平台的独立凭据构造适配器；1688 凭据不得传给淘宝适配器，反之亦然。
+- 1688、淘宝、拼多多（多多进宝）、京东（联盟）属于不同开放平台，凭据必须按平台独立注入，最终环境变量名固定为：`MARKETPLACE_1688_APP_KEY`、`MARKETPLACE_1688_APP_SECRET`、`MARKETPLACE_TAOBAO_APP_KEY`、`MARKETPLACE_TAOBAO_APP_SECRET`、`MARKETPLACE_PDD_APP_KEY`、`MARKETPLACE_PDD_APP_SECRET`、`MARKETPLACE_PDD_PID`、`MARKETPLACE_JD_APP_KEY`、`MARKETPLACE_JD_APP_SECRET`；禁止继续使用可被多个平台共享或覆盖的单一 `MARKETPLACE_APP_KEY` / `MARKETPLACE_APP_SECRET`。其中 `MARKETPLACE_PDD_APP_KEY` / `_APP_SECRET` 对应多多进宝的 `client_id` / `client_secret`，`MARKETPLACE_PDD_PID` 为已备案的推广位。
+- Marketplace 工厂必须接收 `source`，先按 §6.2 `source_platforms` 注册表确认平台已启用且存在对应适配器，再选择该平台的独立凭据构造适配器；任一平台凭据不得传给其他平台的适配器。
 - 缺失所选平台的任一凭据、适配器未注册或平台未启用时，该平台调用必须显式失败并沿用现有 `MARKETPLACE_CONFIG_INVALID` 语义；健康检查与管理端不得伪造“已接通”、静默回退到另一平台或用 Mock 数据冒充官方结果。
-- 拼多多、京东本版只在平台注册表预留禁用记录，不提供凭据变量、适配器、同步任务或上线能力；未来平台扩展通过增加适配器、注册/启用平台数据和注入该平台凭据完成，不修改 `products`、`marketplace_sync_cursors` 表结构或公共接口契约。
+- 拼多多（平台码 `pdd`）与京东（平台码 `jd`）自 2026-12-06 起提供协议适配器：`pdd.ddk.goods.search` 与 `jd.union.open.goods.query` 的请求组装、签名、响应解析、分页与错误映射均已在 `packages/adapters/src/marketplace` 落地。两者均无按更新时间增量拉取的官方能力，`fetchChanged` 退化为分页全量扫描，游标水位不推进；上线前仍需在 `source_platforms` 把对应记录置为启用并注入该平台凭据，未启用或缺少凭据时调用必须显式失败。
+- 拼多多的 `timestamp` 必须是 Unix 秒（实测传 `yyyy-MM-dd HH:mm:ss` 返回 10001），京东的 `timestamp` 才是格式化日期，且业务参数必须序列化进 `360buy_param_json`、响应节点名为 `*_responce`；这些差异由各自的 protocol 模块封装，调用方不得绕过。
 
 ### 3.3 AI 编排职责边界
 
@@ -219,7 +220,7 @@
 | 15 | 作业与 Outbox | `packages/jobs` | PostgreSQL 队列、重试、定时任务、Outbox 投递 |
 | 16 | 数据库与迁移 | `packages/db` | Kysely 类型、SQL migration、事务、仓储实现 |
 | 17 | 共享契约与 UI | `packages/contracts`、`packages/ui`、`packages/i18n` | Zod API Schema、错误码、共享组件、三语资源；统一声明对话检索 `query` 槽位与公共商家查询参数 |
-| 18 | 外部适配器 | `packages/adapters` | DeepSeek、支付宝、1688、淘宝、BGE-M3、语音供应商、Cloudflare 配置边界
+| 18 | 外部适配器 | `packages/adapters` | DeepSeek、支付宝、1688、淘宝、拼多多（多多进宝）、京东（联盟）、BGE-M3、语音供应商、Cloudflare 配置边界
 | 19 | 出行信息撮合 | `packages/domain-ride` | 三语叫车需求单、乘客定位 TTL 生命周期、资质车辆可见性、接单后临时位置共享、联系审计与投诉工单；不派单、不报价、不经手车费 | |
 
 H5 地图属于模块 1 的展示能力，不新增架构模块：酒店查询结果与餐饮/休闲商家结果使用高德 JS API 2.0 显示有效坐标；地图与结果卡片联动，不申请访客定位。购物商品结果、支付宝小程序与后台不显示地图。
@@ -280,7 +281,7 @@ flowchart LR
 
   CONV --> DEEPSEEK[DeepSeek API]
   CATALOG --> BGE[BGE-M3 CPU Worker]
-  CATALOG --> ALIAPI[1688/淘宝官方 API]
+  CATALOG --> ALIAPI[1688/淘宝/拼多多/京东官方 API]
   PAY --> ALIPAY[支付宝开放平台]
   COMM --> SPEECH[国内 ASR/TTS Provider]
 ```

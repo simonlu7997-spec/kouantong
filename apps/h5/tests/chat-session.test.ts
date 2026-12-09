@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CHAT_SESSION_KEY, clearChatSession, loadChatSession, saveChatSession } from '../src/lib/chat-session.ts';
+import {
+  CHAT_SESSION_KEY,
+  CHAT_SESSION_TTL_MS,
+  clearChatSession,
+  loadChatSession,
+  saveChatSession,
+} from '../src/lib/chat-session.ts';
 
 function fakeStorage(): Storage {
   const map = new Map<string, string>();
@@ -19,29 +25,42 @@ describe('chat-session', () => {
   });
 
   it('保存后可读回，且带语言', () => {
-    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
-    saveChatSession('ru-RU', 'conv-1');
-    expect(loadChatSession('ru-RU')).toEqual({ conversationId: 'conv-1', locale: 'ru-RU' });
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    saveChatSession('ru-RU', 'conv-1', 1000);
+    expect(loadChatSession('ru-RU', 2000)).toEqual({ conversationId: 'conv-1', locale: 'ru-RU' });
   });
 
   it('空 id 不写入', () => {
-    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
     saveChatSession('zh-CN', '   ');
-    expect(loadChatSession('zh-CN')).toBeNull();
+    expect(loadChatSession('zh-CN', 2000)).toBeNull();
   });
 
   it('脏数据返回 null 而不是抛错', () => {
     const store = fakeStorage();
     store.setItem(CHAT_SESSION_KEY, 'not-json');
-    vi.stubGlobal('window', { sessionStorage: store });
-    expect(loadChatSession('zh-CN')).toBeNull();
+    vi.stubGlobal('window', { localStorage: store });
+    expect(loadChatSession('zh-CN', 2000)).toBeNull();
+  });
+
+  it('超过 24 小时视为过期并清除', () => {
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    saveChatSession('zh-CN', 'conv-9', 1000);
+    expect(loadChatSession('zh-CN', 1000 + CHAT_SESSION_TTL_MS + 1)).toBeNull();
+  });
+
+  it('旧版本无时间戳的数据不再使用', () => {
+    const store = fakeStorage();
+    store.setItem(CHAT_SESSION_KEY, JSON.stringify({ conversationId: 'conv-old', locale: 'zh-CN' }));
+    vi.stubGlobal('window', { localStorage: store });
+    expect(loadChatSession('zh-CN', 2000)).toBeNull();
   });
 
   it('清除后读不到', () => {
-    vi.stubGlobal('window', { sessionStorage: fakeStorage() });
-    saveChatSession('zh-CN', 'conv-2');
+    vi.stubGlobal('window', { localStorage: fakeStorage() });
+    saveChatSession('zh-CN', 'conv-2', 1000);
     clearChatSession();
-    expect(loadChatSession('zh-CN')).toBeNull();
+    expect(loadChatSession('zh-CN', 2000)).toBeNull();
   });
 
   it('没有 window（SSR/测试环境）时安全降级', () => {

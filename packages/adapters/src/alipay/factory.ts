@@ -20,6 +20,8 @@ export interface AlipayConfigInput {
   privateKey?: string | null;
   publicKey?: string | null;
   notifyUrl?: string | null;
+  /** H5 同步回跳站点根地址（wap.pay 拼 return_url 用）。 */
+  returnUrlBase?: string | null;
   sandbox?: boolean;
 }
 
@@ -53,6 +55,7 @@ export function createAlipayProvider(config: AlipayConfigInput, deps: CreateAlip
       privateKey: config.privateKey as string,
       publicKey: config.publicKey as string,
       notifyUrl: config.notifyUrl ?? null,
+      returnUrlBase: config.returnUrlBase ?? null,
       ...(deps.transport ? { transport: deps.transport } : {}),
       ...(deps.now ? { now: deps.now } : {}),
     });

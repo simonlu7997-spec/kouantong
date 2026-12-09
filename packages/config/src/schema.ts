@@ -182,6 +182,8 @@ export const envShape = {
   ALIPAY_PRIVATE_KEY: optionalText(),
   ALIPAY_PUBLIC_KEY: optionalText(),
   ALIPAY_NOTIFY_URL: optionalHttpUrl(),
+  /** H5 手机网站支付的同步回跳站点根地址（如 https://www.bianxiaoer.net）。 */
+  ALIPAY_RETURN_URL_BASE: optionalHttpUrl(),
   ALIPAY_SANDBOX: boolVar(false),
   /** 支付宝 Provider 模式：stub（默认，无商户号的可插拔本地实现）/ real（真实开放平台）。 */
   ALIPAY_PROVIDER: enumVar(['stub', 'real'] as const, 'stub'),
@@ -265,6 +267,12 @@ export const envShape = {
   // ── 官方商品 API（1688 / 淘宝开放平台）─────────────────────────────────
   /** 官方商品 API Provider 模式：stub（默认，本地实现）/ real（1688/淘宝开放平台，需平台独立 APP_KEY+APP_SECRET）。 */
   MARKETPLACE_PROVIDER: enumVar(['stub', 'real'] as const, 'stub'),
+  /** 平台级覆盖：京东单独走 real（当前仅有京东凭据，避免 1688/淘宝 因缺凭据报错）。 */
+  MARKETPLACE_JD_PROVIDER: z.preprocess(emptyToUndefined, z.enum(['stub', 'real']).optional()),
+  /** 京东精选池频道 ID：4=日用百货/工具（最贴口岸场景），1=综合大盘，2=家居，3=卫浴洗护。 */
+  MARKETPLACE_JD_ELITE_ID: intVar(4, 1, 1000),
+  MARKETPLACE_JD_APP_KEY: optionalText(),
+  MARKETPLACE_JD_APP_SECRET: optionalText(),
   MARKETPLACE_1688_APP_KEY: optionalText(),
   MARKETPLACE_1688_APP_SECRET: optionalText(),
   MARKETPLACE_TAOBAO_APP_KEY: optionalText(),
@@ -457,6 +465,10 @@ export const envSchema = z.object(envShape).superRefine((value, ctx) => {
   }
 
   // 官方商品 API：选择 real 时必须提供 1688/淘宝各自的独立 AppKey/AppSecret。
+  if (value.MARKETPLACE_JD_PROVIDER === 'real') {
+    require(Boolean(value.MARKETPLACE_JD_APP_KEY), 'MARKETPLACE_JD_APP_KEY', 'MARKETPLACE_JD_PROVIDER=real 时必填');
+    require(Boolean(value.MARKETPLACE_JD_APP_SECRET), 'MARKETPLACE_JD_APP_SECRET', 'MARKETPLACE_JD_PROVIDER=real 时必填');
+  }
   if (value.MARKETPLACE_PROVIDER === 'real') {
     require(Boolean(value.MARKETPLACE_1688_APP_KEY), 'MARKETPLACE_1688_APP_KEY', 'MARKETPLACE_PROVIDER=real 时必填');
     require(Boolean(value.MARKETPLACE_1688_APP_SECRET), 'MARKETPLACE_1688_APP_SECRET', 'MARKETPLACE_PROVIDER=real 时必填');

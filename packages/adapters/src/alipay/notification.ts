@@ -79,7 +79,7 @@ export function verifyNotification(
     if (!sign) {
       throw new AlipayProviderError('ALIPAY_SIGNATURE_INVALID', '通知缺少签名');
     }
-    verified = verifyContent(canonicalizeParams(params), sign, config.publicKey, signType);
+    verified = verifyContent(canonicalizeParams(params, { excludeSignType: true }), sign, config.publicKey, signType);
   }
   if (!verified) {
     throw new AlipayProviderError('ALIPAY_SIGNATURE_INVALID', '支付宝通知验签失败');

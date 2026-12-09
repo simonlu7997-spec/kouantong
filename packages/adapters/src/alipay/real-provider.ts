@@ -18,7 +18,7 @@ import type {
 } from '@ktt/domain-payment';
 import { AlipayProviderError } from './errors.ts';
 import { verifyNotification as verifyNotificationCore } from './notification.ts';
-import { canonicalizeParams, fenToYuan, signContent, yuanToFen } from './rsa2.ts';
+import { canonicalizeParams, fenToYuan, signContent, stringifyBizContent, yuanToFen } from './rsa2.ts';
 
 export interface AlipayHttpTransport {
   /** POST application/x-www-form-urlencoded，返回响应报文原文。 */
@@ -32,6 +32,8 @@ export interface RealAlipayProviderOptions {
   privateKey: string;
   publicKey: string;
   notifyUrl?: string | null;
+  /** H5 同步回跳的站点根地址（如 https://www.bianxiaoer.net），用于拼接 return_url。 */
+  returnUrlBase?: string | null;
   transport?: AlipayHttpTransport;
   now?: () => Date;
 }
@@ -89,7 +91,8 @@ export class RealAlipayProvider implements PaymentPort {
       sign_type: 'RSA2',
       timestamp: formatTimestamp(this.now()),
       version: '1.0',
-      biz_content: JSON.stringify(bizContent),
+      // 非 ASCII（如中文 refund_reason）必须转成 \uXXXX，否则网关验签会失败。
+      biz_content: stringifyBizContent(bizContent),
       ...extra,
     };
     const sign = signContent(canonicalizeParams(params), this.options.privateKey, 'RSA2');
@@ -129,7 +132,7 @@ export class RealAlipayProvider implements PaymentPort {
     return node;
   }
 
-  async createTrade(input: CreateTradeInput): Promise<{ providerTradeNo: string; clientParams: Record<string, string>; expiresAt: string }> {
+  async createTrade(input: CreateTradeInput): Promise<{ providerTradeNo: string | null; clientParams: Record<string, string>; expiresAt: string }> {
     const timeoutMinutes = Math.max(1, Math.ceil((input.expiresAt.getTime() - this.now().getTime()) / 60000));
     const biz: Record<string, unknown> = {
       out_trade_no: input.outTradeNo,
@@ -140,6 +143,29 @@ export class RealAlipayProvider implements PaymentPort {
     if (input.buyerId) biz.buyer_id = input.buyerId;
     const extra: Record<string, string> = {};
     if (input.notifyUrl ?? this.options.notifyUrl) extra.notify_url = String(input.notifyUrl ?? this.options.notifyUrl);
+
+    // H5 手机网站支付：本地签名后直接拼出收银台 URL，不产生上游交易，
+    // 因此支付前拿不到 trade_no（返回 null），由异步通知回填。
+    if (input.tradeType === 'wap') {
+      const returnUrl = input.returnUrl
+        ?? (this.options.returnUrlBase ? this.options.returnUrlBase.replace(/\/$/, '') + '/' + input.returnPath.replace(/^\//, '') : null);
+      if (returnUrl) extra.return_url = returnUrl;
+      const wapBiz: Record<string, unknown> = {
+        out_trade_no: input.outTradeNo,
+        total_amount: fenToYuan(input.amountFen),
+        subject: input.subject,
+        product_code: 'QUICK_WAP_WAY',
+        timeout_express: timeoutMinutes + 'm',
+      };
+      const signed = this.buildRequest('alipay.trade.wap.pay', wapBiz, extra);
+      const payUrl = this.options.gatewayUrl + '?' + new URLSearchParams(signed).toString();
+      return {
+        providerTradeNo: null,
+        clientParams: { payUrl, outTradeNo: input.outTradeNo },
+        expiresAt: input.expiresAt.toISOString(),
+      };
+    }
+
     const response = await this.call('alipay.trade.create', biz, extra);
     const providerTradeNo = String(response.trade_no ?? '');
     return {

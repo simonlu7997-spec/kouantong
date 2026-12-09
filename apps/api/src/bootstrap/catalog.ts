@@ -9,6 +9,8 @@ import { KttError } from '@ktt/contracts';
 import type { Repositories } from '@ktt/db';
 import { JobWorker } from '@ktt/jobs';
 import {
+  CATALOG_REINDEX_JOB_TYPE,
+  CATALOG_SYNC_JOB_TYPE,
   CATALOG_TRANSLATE_JOB_TYPE,
   CatalogEmbeddingService,
   CatalogSearchService,
@@ -34,7 +36,11 @@ import {
 
 /** 官方网关默认地址（待甲方 App Key 类目权限确认后可按需覆盖）。 */
 export function defaultMarketplaceGateway(platform: SourcePlatform): string {
-  return platform === '1688' ? 'https://gw.open.1688.com/openapi' : 'https://eco.taobao.com/router/rest';
+  if (platform === '1688') return 'https://gw.open.1688.com/openapi';
+  // 京东联盟走 routerjson，拼多多走多多客网关；漏掉会让请求打到淘宝网关并返回无法解析的 error_response。
+  if (platform === 'jd') return 'https://api.jd.com/routerjson';
+  if (platform === 'pdd') return 'https://gw-api.pinduoduo.com/api/router';
+  return 'https://eco.taobao.com/router/rest';
 }
 
 export interface CatalogUseCases {
@@ -71,6 +77,15 @@ export interface BuildCatalogInput {
   repositories: Repositories;
 }
 
+/** 平台级 provider 模式：京东可用 MARKETPLACE_JD_PROVIDER 单独覆盖全局设置。 */
+function marketplaceModeForPlatform(
+  env: Env,
+  platform: SourcePlatform,
+): 'stub' | 'real' {
+  if (platform === 'jd') return env.MARKETPLACE_JD_PROVIDER ?? env.MARKETPLACE_PROVIDER;
+  return env.MARKETPLACE_PROVIDER;
+}
+
 function marketplaceCredentialsForPlatform(
   env: Env,
   platform: SourcePlatform,
@@ -88,6 +103,14 @@ function marketplaceCredentialsForPlatform(
     return {
       appKey: env.MARKETPLACE_TAOBAO_APP_KEY ?? null,
       appSecret: env.MARKETPLACE_TAOBAO_APP_SECRET ?? null,
+      appKeyName: names.appKey,
+      appSecretName: names.appSecret,
+    };
+  }
+  if (platform === 'jd') {
+    return {
+      appKey: env.MARKETPLACE_JD_APP_KEY ?? null,
+      appSecret: env.MARKETPLACE_JD_APP_SECRET ?? null,
       appKeyName: names.appKey,
       appSecretName: names.appSecret,
     };
@@ -114,10 +137,52 @@ export function buildCatalogUseCases(input: BuildCatalogInput): CatalogUseCases 
     translationModel: translatorBundle.model,
   });
 
+  /** 按平台构造同步服务（供 createSyncService 与队列 handler 共用）。 */
+  const buildSyncServiceFor = (platform: SourcePlatform): CatalogSyncService => {
+    const credentials = marketplaceCredentialsForPlatform(env, platform);
+    const provider = createMarketplaceProvider({
+      mode: marketplaceModeForPlatform(env, platform),
+      platform,
+      gatewayUrl: defaultMarketplaceGateway(platform),
+      ...(platform === 'jd' ? { eliteId: env.MARKETPLACE_JD_ELITE_ID } : {}),
+      ...credentials,
+    }).provider;
+    return new CatalogSyncService({
+      products: repositories.products,
+      cursors: repositories.marketplaceSyncCursors,
+      categories: repositories.productCategories,
+      provider,
+      platform,
+      clock: systemClock,
+    });
+  };
+
   const translationWorker = new JobWorker({
     queue: repositories.jobs,
     workerId: 'ktt-catalog-worker',
-    handlers: { [CATALOG_TRANSLATE_JOB_TYPE]: createCatalogTranslationHandler(translationService) },
+    handlers: {
+      [CATALOG_TRANSLATE_JOB_TYPE]: createCatalogTranslationHandler(translationService),
+      // 商品同步：后台「商品同步」按钮入队后由此执行（此前只入队无执行器，任务永远停在 queued）。
+      [CATALOG_SYNC_JOB_TYPE]: async (payload: unknown): Promise<void> => {
+        const data = (payload ?? {}) as { source?: SourcePlatform; scope?: string; mode?: 'incremental' | 'full'; limit?: number };
+        if (!data.source) throw new KttError('KTT_1000', '同步任务缺少 source');
+        const service = buildSyncServiceFor(data.source);
+        await service.sync({
+          scope: data.scope ?? 'default',
+          mode: data.mode ?? 'incremental',
+          ...(data.limit ? { limit: data.limit } : {}),
+        });
+      },
+      // 向量重建：管理端 reindex 入队后由此执行。
+      [CATALOG_REINDEX_JOB_TYPE]: async (payload: unknown): Promise<void> => {
+        const data = (payload ?? {}) as { locale?: 'zh-CN' | 'ru-RU' | 'kk-KZ'; productIds?: string[]; changedOnly?: boolean };
+        await embeddingService.index({
+          ...(data.productIds && data.productIds.length > 0 ? { productIds: data.productIds } : {}),
+          ...(data.locale ? { locales: [data.locale] } : {}),
+          force: data.changedOnly === false,
+        });
+      },
+    },
     clock: systemClock,
   });
 
@@ -152,9 +217,10 @@ export function buildCatalogUseCases(input: BuildCatalogInput): CatalogUseCases 
       const resolved =
         provider ??
         createMarketplaceProvider({
-          mode: env.MARKETPLACE_PROVIDER,
+          mode: marketplaceModeForPlatform(env, platform),
           platform,
           gatewayUrl: defaultMarketplaceGateway(platform),
+          ...(platform === 'jd' ? { eliteId: env.MARKETPLACE_JD_ELITE_ID } : {}),
           ...credentials,
           ...(seed ? { seed } : {}),
         }).provider;
@@ -172,9 +238,10 @@ export function buildCatalogUseCases(input: BuildCatalogInput): CatalogUseCases 
       const resolved =
         provider ??
         createMarketplaceProvider({
-          mode: env.MARKETPLACE_PROVIDER,
+          mode: marketplaceModeForPlatform(env, platform),
           platform,
           gatewayUrl: defaultMarketplaceGateway(platform),
+          ...(platform === 'jd' ? { eliteId: env.MARKETPLACE_JD_ELITE_ID } : {}),
           ...credentials,
         }).provider;
       return new CatalogSearchService({

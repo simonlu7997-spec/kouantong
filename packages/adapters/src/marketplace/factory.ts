@@ -8,6 +8,7 @@
 import type { MarketplacePort, SourcePlatform } from '@ktt/domain-catalog';
 import { MarketplaceProviderError } from './errors.ts';
 import { RealMarketplaceProvider, type MarketplaceHttpTransport } from './real-provider.ts';
+import { RealJdMarketplaceProvider, RealPddMarketplaceProvider } from './platform-providers.ts';
 import { StubMarketplaceProvider, type StubMarketplaceOptions } from './stub-provider.ts';
 
 export type MarketplaceProviderMode = 'stub' | 'real';
@@ -16,6 +17,10 @@ export type MarketplaceProviderMode = 'stub' | 'real';
 export const DEFAULT_MARKETPLACE_METHODS: Record<string, { search: string; changed: string }> = {
   taobao: { search: 'taobao.tbk.dg.material.optional', changed: 'taobao.items.onsale.get' },
   '1688': { search: 'alibaba.product.search', changed: 'alibaba.product.getChanged' },
+  // 拼多多：搜索即唯一入口，没有按更新时间增量拉取的官方能力。
+  pdd: { search: 'pdd.ddk.goods.search', changed: 'pdd.ddk.goods.search' },
+  // 京东联盟：关键词搜索接口（goods.query）当前账号无权限，改走精选商品池 + 本地关键词过滤。
+  jd: { search: 'jd.union.open.goods.jingfen.query', changed: 'jd.union.open.goods.jingfen.query' },
 };
 
 export function marketplaceCredentialEnvNames(platform: SourcePlatform): { appKey: string; appSecret: string } {
@@ -37,6 +42,10 @@ export interface MarketplaceConfigInput {
   signMethod?: 'md5' | 'hmac-sha256';
   searchMethod?: string;
   changedMethod?: string;
+  /** 拼多多专用：已备案的推广位 PID（缺失时官方返回 60001）。 */
+  pid?: string | null;
+  /** 京东精选池频道 ID（默认 4：日用百货/工具）。 */
+  eliteId?: number | null;
   /** stub 模式的本地种子数据。 */
   seed?: StubMarketplaceOptions['seed'];
 }
@@ -78,6 +87,37 @@ export function createMarketplaceProvider(
         'MARKETPLACE_PROVIDER=real 但缺少必需配置：' + missing.join(', '),
         { missing },
       );
+    }
+    if (config.platform === 'pdd') {
+      if (!config.pid) {
+        throw new MarketplaceProviderError(
+          'MARKETPLACE_CONFIG_INVALID',
+          'MARKETPLACE_PROVIDER=real 但缺少必需配置：MARKETPLACE_PDD_PID（需先在多多进宝完成推广者备案）',
+          { missing: ['MARKETPLACE_PDD_PID'] },
+        );
+      }
+      const pddProvider = new RealPddMarketplaceProvider({
+        gatewayUrl: config.gatewayUrl,
+        clientId: config.appKey as string,
+        clientSecret: config.appSecret as string,
+        pid: config.pid,
+        ...(deps.transport ? { transport: deps.transport } : {}),
+        ...(deps.now ? { now: deps.now } : {}),
+      });
+      return { mode: 'real', platform: config.platform, provider: pddProvider };
+    }
+    if (config.platform === 'jd') {
+      const jdProvider = new RealJdMarketplaceProvider({
+        gatewayUrl: config.gatewayUrl,
+        appKey: config.appKey as string,
+        appSecret: config.appSecret as string,
+        searchMethod: config.searchMethod ?? methods.search,
+        changedMethod: config.changedMethod ?? methods.changed,
+        ...(config.eliteId ? { eliteId: config.eliteId } : {}),
+        ...(deps.transport ? { transport: deps.transport } : {}),
+        ...(deps.now ? { now: deps.now } : {}),
+      });
+      return { mode: 'real', platform: config.platform, provider: jdProvider };
     }
     const provider = new RealMarketplaceProvider({
       platform: config.platform,

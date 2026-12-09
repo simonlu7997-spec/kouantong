@@ -59,6 +59,7 @@ export function buildPaymentUseCases(input: {
     privateKey: env.ALIPAY_PRIVATE_KEY ?? null,
     publicKey: env.ALIPAY_PUBLIC_KEY ?? null,
     notifyUrl: env.ALIPAY_NOTIFY_URL ?? null,
+    returnUrlBase: env.ALIPAY_RETURN_URL_BASE ?? null,
     sandbox: env.ALIPAY_SANDBOX,
   });
 

@@ -614,7 +614,11 @@ export const hotelOrderCreateDataSchema = z.object({
   paymentRequired: z.literal(true),
 });
 
-export const paymentIntentInputSchema = z.object({ returnPath: z.string().min(1).max(512) });
+export const paymentIntentInputSchema = z.object({
+  returnPath: z.string().min(1).max(512),
+  /** jsapi=小程序内支付（默认）；wap=H5 手机网站支付（返回收银台 URL）。 */
+  tradeType: z.enum(['jsapi', 'wap']).optional(),
+});
 export const paymentIntentDataSchema = z.object({
   paymentNo: z.string().min(1),
   alipayTradeParams: z.record(z.string(), z.string()),

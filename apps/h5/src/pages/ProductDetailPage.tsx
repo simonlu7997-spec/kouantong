@@ -22,6 +22,7 @@ interface ProductDetailData {
   translatedTitle: string | null;
   translationStatus: 'human' | 'machine_draft' | 'fallback_zh';
   media: Array<{ url: string; sceneType: string; authorizationStatus: string; caption: string | null }>;
+  /** 有商家报价时为报价详情；目录商品（无报价）为 null。 */
   quote: {
     goodsFen: number;
     freightFen: number;
@@ -30,7 +31,14 @@ interface ProductDetailData {
     currency: 'CNY';
     generatedAt: string;
     expiresAt: string;
-  };
+  } | null;
+  /** 目录商品降级信息：官方价 + 官方购买链接。 */
+  catalog?: {
+    mode: 'external';
+    platform: string;
+    priceFen: number;
+    purchaseUrl: string;
+  } | null;
   recommendation: { reasonText: string; factTags: string[]; degraded: boolean };
   delivery: {
     daysMin: number | null;
@@ -173,9 +181,11 @@ export function ProductDetailPage() {
     [data, selectedSkuId],
   );
   const totalFen = selectedSku && data
-    ? selectedSku.priceFen + data.quote.freightFen + data.quote.serviceFeeFen
-    : data?.quote.totalFen ?? 0;
-  const quoteExpired = data ? new Date(data.quote.expiresAt).getTime() < Date.now() : false;
+    ? selectedSku.priceFen + (data.quote?.freightFen ?? 0) + (data.quote?.serviceFeeFen ?? 0)
+    : data?.quote?.totalFen ?? data?.catalog?.priceFen ?? 0;
+  const quoteExpired = data?.quote ? new Date(data.quote.expiresAt).getTime() < Date.now() : false;
+  /** 目录商品（京东等官方目录同步）：无商家报价，走官方平台购买。 */
+  const catalogMode = Boolean(data && data.quote === null && data.catalog?.purchaseUrl);
 
   /** 帮我下单：建需求 → 取报价 → 列出供应商让用户自己选（不是系统派单）。 */
   const orderNow = async (): Promise<void> => {
@@ -242,7 +252,7 @@ export function ProductDetailPage() {
   };
 
   const advicePrefs = useMemo(() => loadAdviceContext(), []);
-  const budget = data ? budgetFit(data.quote.totalFen, advicePrefs.budgetFen) : 'unknown';
+  const budget = data ? budgetFit(data.quote?.totalFen ?? data.catalog?.priceFen ?? 0, advicePrefs.budgetFen) : 'unknown';
 
   return (
     <AppShell
@@ -255,14 +265,27 @@ export function ProductDetailPage() {
               {orderError}
             </span>
           ) : null}
-          <Button
-            size="sm"
-            testId="product-submit-lead"
-            disabled={quoteExpired || ordering}
-            onClick={() => void orderNow()}
-          >
-            {ordering ? t('common.loading') : t('detail.product.action.order_now')}
-          </Button>
+          {catalogMode ? (
+            <Button
+              size="sm"
+              testId="product-open-external"
+              onClick={() => {
+                const url = data?.catalog?.purchaseUrl;
+                if (url) window.open(url, '_blank', 'noopener,noreferrer');
+              }}
+            >
+              去{data?.catalog?.platform === 'jd' ? '京东' : ''}购买
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              testId="product-submit-lead"
+              disabled={quoteExpired || ordering}
+              onClick={() => void orderNow()}
+            >
+              {ordering ? t('common.loading') : t('detail.product.action.order_now')}
+            </Button>
+          )}
         </div>
       }
     >
@@ -326,21 +349,23 @@ export function ProductDetailPage() {
             <div className="col" style={{ gap: 6 }}>
               <div className="pd-row">
                 <span>{t('detail.product.quote.goods')}</span>
-                <span>{yuan(selectedSku ? selectedSku.priceFen : data.quote.goodsFen)}</span>
+                <span>{yuan(selectedSku ? selectedSku.priceFen : (data.quote?.goodsFen ?? data.catalog?.priceFen ?? 0))}</span>
               </div>
               <div className="pd-row">
                 <span>{t('detail.product.quote.freight')}</span>
-                <span>{yuan(data.quote.freightFen)}</span>
+                <span>{yuan(data.quote?.freightFen ?? 0)}</span>
               </div>
               <div className="pd-row">
                 <span>{t('detail.product.quote.service_fee')}</span>
-                <span>{yuan(data.quote.serviceFeeFen)}</span>
+                <span>{yuan(data.quote?.serviceFeeFen ?? 0)}</span>
               </div>
             </div>
             <span className="pd-price-sub">
-              {quoteExpired
-                ? t('detail.product.quote.expired')
-                : t('detail.product.quote.valid_until') + new Date(data.quote.expiresAt).toLocaleTimeString()}
+              {data.quote === null
+                ? '官方目录商品 · 点击下方按钮前往官方平台购买'
+                : quoteExpired
+                  ? t('detail.product.quote.expired')
+                  : t('detail.product.quote.valid_until') + new Date(data.quote.expiresAt).toLocaleTimeString()}
             </span>
           </DetailSection>
 
@@ -357,7 +382,7 @@ export function ProductDetailPage() {
                     {budget === 'within'
                       ? t('detail.advice.budget.within', { budget: (advicePrefs.budgetFen / 100).toFixed(0) })
                       : t('detail.advice.budget.over', {
-                          over: ((data.quote.totalFen - advicePrefs.budgetFen) / 100).toFixed(0),
+                          over: (((data.quote?.totalFen ?? data.catalog?.priceFen ?? 0) - advicePrefs.budgetFen) / 100).toFixed(0),
                         })}
                   </p>
                 ) : null}

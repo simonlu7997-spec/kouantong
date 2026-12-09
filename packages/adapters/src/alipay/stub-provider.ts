@@ -47,7 +47,18 @@ export class StubAlipayProvider implements PaymentPort {
     this.options = options;
   }
 
-  async createTrade(input: CreateTradeInput): Promise<{ providerTradeNo: string; clientParams: Record<string, string>; expiresAt: string }> {
+  async createTrade(input: CreateTradeInput): Promise<{ providerTradeNo: string | null; clientParams: Record<string, string>; expiresAt: string }> {
+    // H5 手机网站支付：stub 只返回一个可识别的假收银台地址，不登记上游交易。
+    if (input.tradeType === 'wap') {
+      return {
+        providerTradeNo: null,
+        clientParams: {
+          payUrl: 'https://stub.alipay.com/gateway.do?method=alipay.trade.wap.pay&out_trade_no=' + encodeURIComponent(input.outTradeNo),
+          outTradeNo: input.outTradeNo,
+        },
+        expiresAt: input.expiresAt.toISOString(),
+      };
+    }
     const digest = createHash('sha256').update(input.outTradeNo).digest('hex');
     const providerTradeNo = 'STUB' + digest.slice(0, 24);
     const existing = this.tradesByProviderNo.get(providerTradeNo);

@@ -169,6 +169,7 @@ export async function registerHotelOrderRoutes(app: AppFastify, deps: HotelOrder
             amountFen: order.totalPayableFen,
             subject: '住宿订单 ' + order.orderNo,
             returnPath: body.returnPath,
+            ...(body.tradeType ? { tradeType: body.tradeType } : {}),
             idempotencyKey: idempotencyKeyOf(request) ?? order.id,
             commissionFen: order.commissionFen,
           });

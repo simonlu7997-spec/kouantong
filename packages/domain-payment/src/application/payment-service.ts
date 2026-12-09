@@ -72,6 +72,8 @@ export interface CreatePaymentIntentCommand {
   amountFen: number;
   subject: string;
   returnPath: string;
+  /** jsapi=小程序（默认）；wap=H5 手机网站支付。 */
+  tradeType?: 'jsapi' | 'wap';
   idempotencyKey: string;
   /** 平台佣金（分）：优先显式金额；否则用 commissionRate 向下取整。 */
   commissionFen?: number | null;
@@ -305,13 +307,14 @@ export class PaymentService {
     const resolvedPlan = plan ?? this.buildPlan(command);
     const now = this.deps.clock.now();
     const expiresAt = new Date(now.getTime() + this.ttlMinutes() * 60000);
-    let trade: { providerTradeNo: string; clientParams: Record<string, string>; expiresAt: string };
+    let trade: { providerTradeNo: string | null; clientParams: Record<string, string>; expiresAt: string };
     try {
       trade = await this.deps.provider.createTrade({
         outTradeNo: record.paymentNo,
         subject: command.subject,
         amountFen: record.amountFen,
         returnPath: command.returnPath,
+        ...(command.tradeType ? { tradeType: command.tradeType } : {}),
         notifyUrl: this.deps.notifyUrl ?? null,
         expiresAt,
         splitPlan: resolvedPlan,

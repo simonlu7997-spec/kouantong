@@ -229,6 +229,7 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
             amountFen: order.totalPayableFen,
             subject: '代搜订单 ' + order.orderNo,
             returnPath: body.returnPath,
+            ...(body.tradeType ? { tradeType: body.tradeType } : {}),
             idempotencyKey: idempotencyKeyOf(request) ?? order.id,
             commissionFen: order.platformFeeFen,
           });
@@ -266,7 +267,51 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
       const detail = await deps.repositories.productDetails.getDetail(params.id);
       if (!detail) throw new KttError('KTT_1003', '商品不存在');
       const profile = detail.profile;
-      if (!profile) throw new KttError('KTT_2101', '该商品暂无有效报价');
+      // 目录商品（如京东精选池同步进来的商品）没有商家报价，走「外部购买」降级详情：
+      // 展示官方标题/图/价并给出官方购买链接，而不是直接 409 让用户什么都看不到。
+      if (!profile) {
+        const pickFallback = <T extends { locale: string }>(items: T[]): T | undefined =>
+          items.find((item) => item.locale === query.locale) ??
+          items.find((item) => item.locale === 'zh-CN') ??
+          items[0];
+        const fallbackTranslation = pickFallback(detail.translations);
+        const fallbackGallery = [detail.imageUrl, ...(detail.galleryUrls ?? [])].filter(
+          (url): url is string => typeof url === 'string' && url.length > 0,
+        );
+        return reply.send(
+          envelope(request, {
+            productId: detail.productId,
+            originalTitle: detail.titleZh,
+            translatedTitle: fallbackTranslation?.translatedTitle ?? null,
+            translationStatus: fallbackTranslation?.translationStatus ?? 'fallback_zh',
+            media: fallbackGallery.slice(0, 3).map((url) => ({
+              url,
+              sceneType: 'gallery' as const,
+              authorizationStatus: 'pending' as const,
+              caption: null,
+            })),
+            quote: null,
+            catalog: {
+              mode: 'external' as const,
+              platform: detail.sourcePlatform,
+              priceFen: detail.minPriceFen ?? 0,
+              purchaseUrl: detail.sourceUrl,
+            },
+            recommendation: {
+              reasonText: fallbackTranslation?.recommendationReason ?? '',
+              factTags: detail.sellerName ? [detail.sellerName] : [],
+              degraded: true,
+            },
+            // 前端按非空对象渲染交付模块：给空结构而不是 null，避免 data.delivery.daysMin 抛错白屏。
+            delivery: { daysMin: null, daysMax: null, pointType: 'unknown' as const, note: '' },
+            skus: [],
+            attributes: [],
+            disclosures: [],
+            reviewsSummary: { average: null, sampleCount: 0, sourceLabel: 'official_catalog' },
+            actions: ['openExternal'],
+          }),
+        );
+      }
       if (new Date(profile.quoteExpiresAt).getTime() < Date.now()) {
         throw new KttError('KTT_2101', '报价已过期，请刷新');
       }
