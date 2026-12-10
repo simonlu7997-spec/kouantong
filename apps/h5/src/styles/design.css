@@ -265,6 +265,8 @@
 .qchip{padding:5px 9px;border-radius:999px;background:var(--brand-100);border:1px solid var(--line-brand);
   font-size:10px;color:var(--brand-900);transition:background .15s;min-height:26px;font-family:inherit;cursor:pointer}
 .qchip:hover{background:#DCEBF8}
+.qchip--active{background:var(--brand-900);border-color:var(--brand-900);color:#F5EFE0;font-weight:500}
+.qchip--active:hover{background:var(--brand-900)}
 .cand{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#F5F9FD;border:1px solid var(--line);
   width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:56px}
 .cand:active{background:#E9F2FA}

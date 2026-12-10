@@ -185,6 +185,16 @@ export interface ShoppingOrderRecord {
   fulfillerFeeFen: number;
   totalPayableFen: number;
   paymentMode: PaymentMode;
+  /** 商品联盟推广链接（代购商按此链接下单才可能返点）。 */
+  sourceUrl: string | null;
+  /** 代购商是否已通过该链接成交（人工确认，用于返点对账）。 */
+  sourceLinkUsed: boolean;
+  /** 提货码（8 位，服务端生成，唯一）。 */
+  pickupCode: string | null;
+  /** 核销时间；NULL = 未核销。 */
+  pickupRedeemedAt: Date | null;
+  /** 核销操作人（员工 id）。 */
+  pickupRedeemedBy: string | null;
   externalPurchaseNo: string | null;
   status: ShoppingOrderStatus;
   version: number;
@@ -205,6 +215,8 @@ export interface ShoppingOrderCreateInput {
   fulfillerFeeFen: number;
   totalPayableFen: number;
   paymentMode: PaymentMode;
+  sourceUrl?: string | null;
+  pickupCode?: string | null;
   status: ShoppingOrderStatus;
 }
 
@@ -293,6 +305,10 @@ export interface ShoppingOrderRepositoryPort {
   create(input: ShoppingOrderCreateInput): Promise<ShoppingOrderRecord>;
   findById(id: string): Promise<ShoppingOrderRecord | null>;
   findByRequestId(shoppingRequestId: string): Promise<ShoppingOrderRecord | null>;
+  /** 代购商确认是否已按联盟链接下单（人工标记，用于返点对账）。 */
+  setSourceLinkUsed(id: string, used: boolean): Promise<ShoppingOrderRecord | null>;
+  /** 核销提货码：仅当尚未核销时生效（返回 null 表示已核销或不存在）。 */
+  redeemPickupCode(id: string, staffUserId: string, at: Date): Promise<ShoppingOrderRecord | null>;
   updateStatusOptimistic(input: ShoppingOrderUpdateInput): Promise<ShoppingOrderRecord | null>;
 }
 

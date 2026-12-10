@@ -121,6 +121,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'hotel-ops', path: '/hotel-ops', label: '住宿运营', permission: 'admin.merchant.read' },
   { key: 'dispatch', path: '/dispatch', label: '代搜派单', permission: 'admin.dispatch.assign' },
   { key: 'products', path: '/products', label: '商品池', permission: 'admin.catalog.write' },
+  { key: 'jd-union', path: '/jd-union', label: '京东返点对账', permission: 'admin.order.read' },
   { key: 'conversations', path: '/conversations', label: '对话日志', permission: 'admin.conversation.read' },
   { key: 'visitors', path: '/visitors', label: '访客会员', permission: 'admin.visitor.read' },
   { key: 'ride-vehicles', path: '/ride-vehicles', label: '出行车辆', permission: 'admin.ride.read' },

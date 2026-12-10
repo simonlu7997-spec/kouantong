@@ -86,7 +86,8 @@ export function securityHeaders() {
       // 加 unsafe-eval → canvas 716×400（DPR2 下的 358×200）。经所有者 2026-10-16 批准。
       `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${AMAP_CSP.script.join(' ')}`,
       "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: blob: ${AMAP_CSP.img.join(' ')}`,
+      // 本地预览：允许京东商品图等外部 https 图片（生产由 nginx 的 CSP 决定，需另行评估）。
+      `img-src 'self' data: blob: https: ${AMAP_CSP.img.join(' ')}`,
       "media-src 'self' blob:",
       "font-src 'self' data:",
       `connect-src 'self' ws: wss: ${AMAP_CSP.connect.join(' ')}`,

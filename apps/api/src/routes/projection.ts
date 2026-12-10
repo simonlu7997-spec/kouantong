@@ -153,6 +153,12 @@ export function shoppingOrderViewFrom(order: ShoppingOrderRecord) {
     fulfillerFeeFen: order.fulfillerFeeFen,
     totalPayableFen: order.totalPayableFen,
     paymentMode: order.paymentMode,
+    // 代购返点链路：联盟推广链接 + 是否已按链接成交。
+    sourceUrl: order.sourceUrl,
+    sourceLinkUsed: order.sourceLinkUsed,
+    pickupCode: order.pickupCode,
+    pickupRedeemedAt: order.pickupRedeemedAt ? order.pickupRedeemedAt.toISOString() : null,
+    pickupRedeemedBy: order.pickupRedeemedBy,
     status: order.status,
     version: order.version,
     createdAt: order.createdAt.toISOString(),

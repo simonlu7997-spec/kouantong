@@ -97,7 +97,7 @@ describe('通用协议（ARCH_SPEC §7.1）', () => {
 
 describe('契约注册表（ARCH_SPEC §7.3–§7.6）', () => {
   it('恰好 103 条契约，覆盖契约表', () => {
-    expect(ENDPOINTS).toHaveLength(103);
+    expect(ENDPOINTS).toHaveLength(104);
     const tags = new Set(ENDPOINTS.flatMap((endpoint) => endpoint.tags));
     for (const tag of ['public', 'merchant', 'admin', 'webhooks', 'internal']) {
       expect(tags.has(tag)).toBe(true);
@@ -142,7 +142,7 @@ describe('OpenAPI 3.1 生成', () => {
   it('包含全部 93 个 path 与 200/错误响应', () => {
     const document = buildOpenApiDocument();
     expect(document.openapi).toBe('3.1.0');
-    expect(Object.keys(document.paths)).toHaveLength(93);
+    expect(Object.keys(document.paths)).toHaveLength(94);
     const ready = document.paths['/health/ready'];
     expect(ready).toBeTruthy();
     expect(Object.keys(ready ?? {})).toEqual(['get']);

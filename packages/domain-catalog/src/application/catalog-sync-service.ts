@@ -44,6 +44,8 @@ export interface CatalogSyncSummary {
   updated: number;
   cursor: string | null;
   cursorAdvanced: boolean;
+  /** 本次新增/更新的商品 id：用于同步完成后只对变化的商品入队翻译。 */
+  changedProductIds: string[];
 }
 
 export class CatalogSyncAuthorizationError extends Error {
@@ -96,6 +98,7 @@ export class CatalogSyncService {
 
     let created = 0;
     let updated = 0;
+    const changedProductIds: string[] = [];
     for (const item of result.items) {
       if (item.sourcePlatform !== platform) {
         throw new Error(
@@ -112,17 +115,18 @@ export class CatalogSyncService {
         sourceProductId: item.sourceProductId,
         titleZh: item.titleZh,
         sourceUrl: item.sourceUrl,
-        imageUrl: null,
+        imageUrl: item.imageUrl ?? null,
         minPriceFen: item.minPriceFen ?? null,
         maxPriceFen: item.maxPriceFen ?? null,
         currency: item.currency ?? 'CNY',
         sellerName: item.sellerName ?? null,
-        attributes: {},
+        attributes: item.attributes ?? {},
         sourceUpdatedAt: item.sourceUpdatedAt ?? null,
         categoryId,
       });
       if (outcome.created) created += 1;
       else updated += 1;
+      changedProductIds.push(outcome.record.id);
     }
 
     const nextCursor = result.cursor ?? previousCursor;
@@ -142,6 +146,7 @@ export class CatalogSyncService {
       updated,
       cursor: nextCursor,
       cursorAdvanced: nextCursor !== previousCursor,
+      changedProductIds,
     };
   }
 }

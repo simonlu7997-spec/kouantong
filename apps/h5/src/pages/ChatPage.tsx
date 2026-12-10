@@ -63,6 +63,68 @@ function idOf(prefix: string): string {
   return prefix + '-' + String(Date.now()) + '-' + Math.random().toString(16).slice(2, 10);
 }
 
+/**
+ * 会话 id 的 URL 兜底：App 的 WebView 重建时可能连 localStorage 都被清空，
+ * 这时只要返回的地址仍带着 ?c=<id>，就能从服务端回放历史与推荐卡。
+ */
+function readConversationIdFromUrl(): string | null {
+  try {
+    const value = new URLSearchParams(window.location.search).get('c');
+    return value !== null && value.trim().length > 0 ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 把会话 id 与推荐候选同时写进当前历史条目（history.state）。
+ * 相比 localStorage，history.state 跟着浏览器历史走：从商品详情返回时即使存储被清，
+ * 仍能拿到会话 id 与那几张推荐卡。
+ */
+function syncChatHistoryState(conversationId: string, choices: Choice[]): void {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('c', conversationId);
+    const previous = (window.history.state ?? {}) as Record<string, unknown>;
+    window.history.replaceState(
+      { ...previous, kttChat: { conversationId, choices: choices.slice(0, 3) } },
+      '',
+      url.toString(),
+    );
+  } catch {
+    // 兜底失败不影响主流程。
+  }
+}
+
+function readChatHistoryState(): { conversationId: string | null; choices: Choice[] } {
+  try {
+    const state = (window.history.state ?? {}) as {
+      kttChat?: { conversationId?: unknown; choices?: unknown };
+    };
+    const conversationId =
+      typeof state.kttChat?.conversationId === 'string' && state.kttChat.conversationId.trim().length > 0
+        ? state.kttChat.conversationId.trim()
+        : null;
+    const choices = Array.isArray(state.kttChat?.choices)
+      ? (state.kttChat?.choices as Choice[]).slice(0, 3)
+      : [];
+    return { conversationId, choices };
+  } catch {
+    return { conversationId: null, choices: [] };
+  }
+}
+
+function removeConversationFromUrl(): void {
+  try {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('c')) return;
+    url.searchParams.delete('c');
+    window.history.replaceState(window.history.state, '', url.toString());
+  } catch {
+    // 同上。
+  }
+}
+
 export function ChatPage() {
   const { locale, t, change } = useLocale();
   const navigate = useNavigate();
@@ -121,7 +183,10 @@ export function ChatPage() {
     configureAnalyticsLocale(locale);
 
     const stored = loadChatSession(locale);
-    if (!stored) {
+    const historyState = readChatHistoryState();
+    const candidateId =
+      readConversationIdFromUrl() ?? historyState.conversationId ?? stored?.conversationId ?? null;
+    if (!candidateId) {
       setMessages(welcome());
       return () => {
         cancelled = true;
@@ -131,7 +196,7 @@ export function ChatPage() {
     void (async () => {
       try {
         await ensureAnonymousSession(locale);
-        const history = await apiFetch<ConversationHistory>('/conversations/' + stored.conversationId);
+        const history = await apiFetch<ConversationHistory>('/conversations/' + candidateId);
         if (cancelled) return;
         const restored: ChatMessage[] = history.messages
           .filter((message) => message.role === 'user' || message.role === 'assistant' || message.role === 'system')
@@ -141,11 +206,16 @@ export function ChatPage() {
             text: message.text,
           }));
         setConversationId(history.conversation.conversationId);
+        const restoredChoices = stored?.choices ?? historyState.choices;
+        syncChatHistoryState(history.conversation.conversationId, restoredChoices);
         setMessages(restored.length > 0 ? restored : welcome());
+        // 推荐候选一并回填：点进商品详情再返回时，另外几款商品卡必须还在。
+        setChoices(restoredChoices);
       } catch {
         if (cancelled) return;
-        // 会话已失效/无权访问：清掉记忆，回到新会话。
+        // 会话已失效/无权访问：清掉记忆与 URL 参数，回到新会话。
         clearChatSession();
+        removeConversationFromUrl();
         setMessages(welcome());
       }
     })();
@@ -160,6 +230,13 @@ export function ChatPage() {
     track(H5_ANALYTICS_EVENT.sessionStarted, { channel: 'h5' });
   }, []);
 
+  // 会话与推荐卡持久化：切换页面 / WebView 重建后回来，消息与候选都还在。
+  useEffect(() => {
+    if (!conversationId) return;
+    saveChatSession(locale, conversationId, { choices });
+    syncChatHistoryState(conversationId, choices);
+  }, [conversationId, choices, locale]);
+
   const ensureConversation = useCallback(async (): Promise<string> => {
     if (conversationId) return conversationId;
     await ensureAnonymousSession(locale);
@@ -169,8 +246,9 @@ export function ChatPage() {
       body: { locale, channel: 'h5' },
     });
     setConversationId(created.conversationId);
-    // 记住会话：切换页面回来时据此回放历史。
-    saveChatSession(locale, created.conversationId);
+    // 记住会话：存储 + URL 双保险，切换页面/WebView 重建都能回来。
+    saveChatSession(locale, created.conversationId, { choices });
+    syncChatHistoryState(created.conversationId, choices);
     // 漏斗归并：会话建立后把埋点 session 切到 conversationId，使后续步骤落在同一 session。
     setAnalyticsSession(created.conversationId);
     track(H5_ANALYTICS_EVENT.conversationStarted, { channel: 'h5' });
@@ -195,7 +273,9 @@ export function ChatPage() {
       }
       // 代搜不再在对话内建单：识别到商品需求就带描述跳到代搜页，由用户在那里显式提交。
       lastIntentRef.current = data.intent ?? null;
-      setHandoff(data.handoff ?? null);
+      // 商品搜索已经把候选卡直接摆出来，点卡片就进详情；
+      // 再显示「去对应页面确认条件」的交接框属于多余一步，这里直接不渲染。
+      setHandoff(data.intent === 'search_product' ? null : (data.handoff ?? null));
       // 埋点只带非 PII 字段（needId / kind / source），不含 rawText 与坐标。
       if (data.need) {
         const startedAt = turnStartedAtRef.current;

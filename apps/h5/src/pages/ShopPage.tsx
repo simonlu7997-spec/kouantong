@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Button, LocaleSwitcher } from '@ktt/ui';
+import { LocaleSwitcher } from '@ktt/ui';
 import { useLocale } from '../lib/i18n.ts';
 import { SUPPORTED_LOCALES } from '../index.ts';
 import {
@@ -15,6 +15,7 @@ import {
   type ShoppingRequestListItem,
 } from '../lib/api.ts';
 import { H5_ANALYTICS_EVENT, track } from '../lib/analytics.ts';
+import { loadShopSession, saveShopSession } from '../lib/shop-session.ts';
 import { Icon } from '../components/Icon.tsx';
 import { AppShell } from '../components/AppShell.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
@@ -36,12 +37,6 @@ interface Quote {
   deliveryLabel?: string;
   refundLabel?: string;
   imageUrl?: string | null;
-}
-
-interface FulfillerOption {
-  merchantId: string;
-  displayName: string;
-  addressText: string;
 }
 
 export function ShopPage() {
@@ -67,6 +62,17 @@ export function ShopPage() {
     }
   }, [handoffId, quotes]);
   const [requestId, setRequestId] = useState<string | null>(null);
+
+  // 返回搜索页时恢复上次的搜索词与候选：点进商品详情再点返回，结果不该消失。
+  useEffect(() => {
+    const stored = loadShopSession();
+    if (!stored) return;
+    setRequestId(stored.requestId);
+    setQuotes(stored.quotes as Quote[]);
+    // 从对话带 ?query= 过来时以对话内容为准，否则恢复上次搜索词。
+    if (!searchParams.get('query')) setText(stored.text);
+    // 只在首次挂载恢复一次；后续以用户操作为准。
+  }, []);
   /** 正在查看的历史需求（未建单）：点开后就地展示它的报价，复用同一套选择流程。 */
   const [activeRequest, setActiveRequest] = useState<{ requestId: string; requestNo: string } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -96,10 +102,6 @@ export function ShopPage() {
     fulfillerMerchantId?: string;
   } | null>(null);
   const [ad, setAd] = useState<PromotionCardData | null>(null);
-  /** 选完报价后先指定履约商家（通常是入住酒店），再创建订单。 */
-  const [pickQuoteId, setPickQuoteId] = useState<string | null>(null);
-  const [fulfillers, setFulfillers] = useState<FulfillerOption[] | null>(null);
-  const [pickedFulfillerId, setPickedFulfillerId] = useState<string | null>(null);
 
   const loadRequests = useCallback(async () => {
     try {
@@ -168,6 +170,7 @@ export function ShopPage() {
         body: { refresh: false },
       });
       setQuotes(searched.quotes);
+      saveShopSession({ requestId: item.requestId, text, quotes: searched.quotes });
       track(H5_ANALYTICS_EVENT.candidatesPresented, {
         category: 'shopping',
         candidateCount: searched.quotes.length,
@@ -218,6 +221,7 @@ export function ShopPage() {
         body: { refresh: false },
       });
       setQuotes(searched.quotes);
+      saveShopSession({ requestId: created.requestId, text: payload.text, quotes: searched.quotes });
       track(H5_ANALYTICS_EVENT.businessActionResolved, {
         action: 'shopping_request_create',
         latencyMs: Date.now() - startedAt,
@@ -249,21 +253,6 @@ export function ShopPage() {
   };
 
   /** 选定报价（交易副作用）：同一 (请求, 报价) 重试必须复用同一 key。 */
-  /** 打开履约商家选择面板：只拉一次列表，后续复用。 */
-  const openPicker = async (quoteId: string): Promise<void> => {
-    setPickQuoteId(quoteId);
-    setPickedFulfillerId(null);
-    if (fulfillers !== null) return;
-    try {
-      await ensureAnonymousSession(locale);
-      const data = await apiFetch<{ items: FulfillerOption[] }>('/shopping/fulfillers');
-      setFulfillers(data.items);
-    } catch {
-      setFulfillers([]);
-      setError(t('chat.errorGeneric'));
-    }
-  };
-
   const select = async (quoteId: string, fulfillerMerchantId: string, attempt = 0): Promise<void> => {
     if (!requestId) return;
     if (selectQuoteRef.current !== quoteId) {
@@ -492,58 +481,13 @@ export function ShopPage() {
                     {t('shopping.total')} ¥{(quote.totalFen / 100).toFixed(2)}
                   </span>
                 </div>
-                <div className="bx-card-actions">
-                  {/* 卡片整块可点进详情；「选择」保持原有下单流程，阻止冒泡以免误跳转。 */}
-                  <span onClick={(event) => event.stopPropagation()}>
-                    <Button size="sm" disabled={loading} onClick={() => void openPicker(quote.quoteId)}>
-                      {t('choices.select')}
-                    </Button>
-                  </span>
-                </div>
               </div>
             </li>
           ))}
         </ul>
       ) : null}
 
-      {pickQuoteId ? (
-        <div className="ktt-notice" data-testid="shopping-fulfiller-picker" style={{ display: 'block' }}>
-          <div className="strong-11">{t('shopping.chooseFulfiller')}</div>
-          <div className="meta-9" style={{ marginBottom: 8 }}>
-            {t('shopping.chooseFulfillerHint')}
-          </div>
-          {(fulfillers ?? []).map((item) => (
-            <button
-              key={item.merchantId}
-              type="button"
-              className="qchip"
-              aria-pressed={pickedFulfillerId === item.merchantId}
-              style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6 }}
-              onClick={() => setPickedFulfillerId(item.merchantId)}
-            >
-              {item.displayName}
-              <span className="meta-9"> · {item.addressText}</span>
-            </button>
-          ))}
-          {fulfillers && fulfillers.length === 0 ? (
-            <div className="meta-9">{t('shopping.empty')}</div>
-          ) : null}
-          <div className="bx-card-actions" style={{ marginTop: 8 }}>
-            <Button
-              size="sm"
-              disabled={!pickedFulfillerId || loading}
-              onClick={() => {
-                if (pickQuoteId && pickedFulfillerId) void select(pickQuoteId, pickedFulfillerId);
-              }}
-            >
-              {t('common.confirm')}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setPickQuoteId(null)}>
-              {t('common.cancel')}
-            </Button>
-          </div>
-        </div>
-      ) : null}
+
     </AppShell>
   );
 }

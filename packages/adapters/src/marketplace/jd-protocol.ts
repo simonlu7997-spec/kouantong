@@ -144,6 +144,18 @@ export function parseJdQueryResult(node: Record<string, unknown>, method: string
   return result;
 }
 
+/** 解析整数计数（评价数等）；非法返回 null。 */
+function toCount(value: unknown): number | null {
+  const num = Number(value);
+  return Number.isFinite(num) && num >= 0 ? Math.round(num) : null;
+}
+
+/** 解析百分比（好评率 0–100）；非法返回 null。 */
+function toRate(value: unknown): number | null {
+  const num = Number(value);
+  return Number.isFinite(num) && num >= 0 && num <= 100 ? Math.round(num * 10) / 10 : null;
+}
+
 function toFen(value: unknown): number | null {
   if (value === undefined || value === null || value === '') return null;
   const yuan = Number(value);
@@ -160,7 +172,14 @@ function toFen(value: unknown): number | null {
  *   —— 精选池的 itemId 是「商转」ID（字符串），不是数字 skuId，不能当作 SKU 用。
  */
 export function mapJdProduct(node: Record<string, unknown>, nowIso: string): MarketplaceProduct {
-  const id = String(node.skuId ?? node.itemId ?? '');
+  /**
+   * 业务主键优先级：数字 skuId > spuid > itemId。
+   * 精选池的 itemId 是「商转」ID，同一商品在不同批次/渠道会变，
+   * 用它做唯一键会把同一商品存成多条（实测本地 3164 条里 934 组重复）。
+   */
+  const itemId = node.itemId ? String(node.itemId) : '';
+  const spuid = node.spuid ? String(node.spuid) : '';
+  const id = String(node.skuId ?? (spuid !== '' ? spuid : itemId));
   const priceInfo = (node.priceInfo ?? {}) as Record<string, unknown>;
   const minFen = toFen(priceInfo.lowestCouponPrice ?? priceInfo.lowestPrice ?? priceInfo.price);
   const maxFen = toFen(priceInfo.price) ?? minFen;
@@ -175,7 +194,7 @@ export function mapJdProduct(node: Record<string, unknown>, nowIso: string): Mar
   const rawUrl = node.materialUrl ? String(node.materialUrl) : '';
   const sourceUrl = rawUrl
     ? /^https?:\/\//.test(rawUrl) ? rawUrl : 'https://' + rawUrl
-    : 'https://item.jd.com/' + encodeURIComponent(id) + '.html';
+    : 'https://item.jd.com/' + encodeURIComponent(itemId !== '' ? itemId : id) + '.html';
 
   return {
     sourcePlatform: 'jd',
@@ -189,10 +208,21 @@ export function mapJdProduct(node: Record<string, unknown>, nowIso: string): Mar
     sellerName: node.shopName ? String(node.shopName) : shopInfo.shopName ? String(shopInfo.shopName) : null,
     categoryCode: node.cid1 ? String(node.cid1) : categoryInfo.cid1 ? String(categoryInfo.cid1) : null,
     attributes: {
+      // 京东联盟 bigfield.query 需要「商转 itemId」，与 skuid/spuid 不同，必须单独保存。
+      jdItemId: itemId !== '' ? itemId : null,
       commissionInfo: node.commissionInfo ?? null,
       inOrderCount30Days: node.inOrderCount30Days ?? null,
       categoryInfo: node.categoryInfo ?? null,
       isHot: node.isHot ?? null,
+      // 图集：联盟 imageInfo.imageList（最多 8 张），详情页轮播直接使用。
+      gallery: imageList
+        .map((item) => String(item.url ?? ''))
+        .filter((url) => url.length > 0)
+        .slice(0, 8),
+      // 评价数 / 好评率：联盟只给聚合值，给不到评论文本。
+      comments: toCount(node.comments),
+      goodCommentsShare: toRate(node.goodCommentsShare),
+      brandName: node.brandName ? String(node.brandName) : null,
     },
     sourceUpdatedAt: nowIso,
   };

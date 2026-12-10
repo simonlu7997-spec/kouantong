@@ -16,6 +16,9 @@ import { BottomSheet } from '../components/BottomSheet.tsx';
 import { DetailSection } from '../components/DetailSection.tsx';
 import { Icon } from '../components/Icon.tsx';
 
+/** 与后端 packages/domain-shopping/src/domain/fees.ts 的 SHOPPING_SERVICE_FEE_RATE 保持一致。 */
+const SHOPPING_SERVICE_FEE_RATE = 0.1;
+
 interface ProductDetailData {
   productId: string;
   originalTitle: string;
@@ -32,13 +35,37 @@ interface ProductDetailData {
     generatedAt: string;
     expiresAt: string;
   } | null;
+  /** 官方商品页地址（用于「去查看详情」）。 */
+  sourceUrl?: string | null;
+  /** 无报价原因：missing=目录商品本来没有报价；expired=商家报价已过期。 */
+  quoteState?: 'missing' | 'expired';
   /** 目录商品降级信息：官方价 + 官方购买链接。 */
   catalog?: {
     mode: 'external';
     platform: string;
     priceFen: number;
     purchaseUrl: string;
+    /** 官方现价（分） */
+    originalPriceFen?: number | null;
+    /** 官方最低价（分） */
+    lowestPriceFen?: number | null;
+    /** 券后最低价（分） */
+    lowestCouponPriceFen?: number | null;
   } | null;
+  /** 官方优惠券（京东提供领券链接） */
+  coupons?: Array<{ discountFen: number; quotaFen: number; link: string | null; endAt: number | null }>;
+  /** 官方店铺信息 */
+  shop?: { name: string | null; level: number | null } | null;
+  /** 品牌名 */
+  brand?: string | null;
+  /** 三级类目路径 */
+  categoryPath?: string[];
+  /** 30 天销量 */
+  sales30d?: number | null;
+  /** 图文详情长图（京东大字段 detailImages） */
+  detailImages?: string[];
+  /** 商品参数（京东大字段 propGroups 解析） */
+  params?: Array<{ name: string; value: string }>;
   recommendation: { reasonText: string; factTags: string[]; degraded: boolean };
   delivery: {
     daysMin: number | null;
@@ -55,7 +82,13 @@ interface ProductDetailData {
   }>;
   attributes: Array<{ code: string; name: string; value: string; unit: string | null }>;
   disclosures: Array<{ code: string; text: string; requiredAck: boolean }>;
-  reviewsSummary: { average: number | null; sampleCount: number; sourceLabel: string };
+  reviewsSummary: {
+    average: number | null;
+    sampleCount: number;
+    sourceLabel: string;
+    /** 官方平台好评率（0–100）；无商家评价时可能为 null。 */
+    goodRate?: number | null;
+  };
   actions: string[];
 }
 
@@ -119,7 +152,7 @@ export function ProductDetailPage() {
   }, [load]);
 
   // 主图轮播：最多 3 张，4 秒切换一次；只有一张时不跑定时器。
-  const heroImages = useMemo(() => (data?.media ?? []).slice(0, 3), [data?.media]);
+  const heroImages = useMemo(() => (data?.media ?? []).slice(0, 8), [data?.media]);
   useEffect(() => {
     if (heroImages.length <= 1) {
       setHeroIndex(0);
@@ -136,7 +169,7 @@ export function ProductDetailPage() {
     let cancelled = false;
     void (async () => {
       try {
-        const res = await apiFetch<{ items: SupplierOption[] }>('/shopping/fulfillers');
+        const res = await apiFetch<{ items: SupplierOption[] }>('/shopping/fulfillers?locale=' + locale);
         if (cancelled) return;
         const items = res.items ?? [];
         setSuppliers(items);
@@ -150,27 +183,6 @@ export function ProductDetailPage() {
     };
   }, []);
 
-  /** 4 位提货码：商品 ID + 本机盐做稳定哈希，刷新不变；仅展示用途，最终以订单页为准。 */
-  const pickupCode = useMemo(() => {
-    if (!productId) return '0000';
-    let salt = 'local';
-    try {
-      salt = window.localStorage.getItem('ktt.pickup.salt') ?? '';
-      if (!salt) {
-        salt = Math.random().toString(36).slice(2, 10);
-        window.localStorage.setItem('ktt.pickup.salt', salt);
-      }
-    } catch {
-      salt = 'local';
-    }
-    let hash = 0;
-    const source = productId + ':' + salt;
-    for (let i = 0; i < source.length; i += 1) {
-      hash = (hash * 31 + source.charCodeAt(i)) % 100000;
-    }
-    return String(1000 + (hash % 9000));
-  }, [productId]);
-
   const selectedSupplier = useMemo(
     () => suppliers.find((supplier) => supplier.merchantId === pickupId) ?? null,
     [suppliers, pickupId],
@@ -180,12 +192,24 @@ export function ProductDetailPage() {
     () => data?.skus.find((sku) => sku.skuId === selectedSkuId) ?? null,
     [data, selectedSkuId],
   );
-  const totalFen = selectedSku && data
-    ? selectedSku.priceFen + (data.quote?.freightFen ?? 0) + (data.quote?.serviceFeeFen ?? 0)
-    : data?.quote?.totalFen ?? data?.catalog?.priceFen ?? 0;
+  /**
+   * 服务费口径必须与后端 SHOPPING_SERVICE_FEE_RATE 一致：商品价 × 10%。
+   * 目录商品（京东精选池同步，无商家报价）没有 quote，此时用目录价现算，
+   * 避免服务费显示成 0 而与实际下单金额不符。
+   */
+  const unitGoodsFen = selectedSku
+    ? selectedSku.priceFen
+    : data?.quote?.goodsFen ?? data?.catalog?.priceFen ?? 0;
+  // 数量：默认 1，1–99；影响商品价/服务费/总价（运费按单次计）。
+  const [quantity, setQuantity] = useState(1);
+  const displayGoodsFen = unitGoodsFen * quantity;
+  const displayFreightFen = data?.quote?.freightFen ?? 0;
+  const displayServiceFeeFen = data?.quote
+    ? Math.round((data.quote.serviceFeeFen || 0) * quantity)
+    : Math.round(displayGoodsFen * SHOPPING_SERVICE_FEE_RATE);
+  const totalFen = displayGoodsFen + displayFreightFen + displayServiceFeeFen;
   const quoteExpired = data?.quote ? new Date(data.quote.expiresAt).getTime() < Date.now() : false;
   /** 目录商品（京东等官方目录同步）：无商家报价，走官方平台购买。 */
-  const catalogMode = Boolean(data && data.quote === null && data.catalog?.purchaseUrl);
 
   /** 帮我下单：建需求 → 取报价 → 列出供应商让用户自己选（不是系统派单）。 */
   const orderNow = async (): Promise<void> => {
@@ -212,13 +236,13 @@ export function ProductDetailPage() {
           {
             method: 'POST',
             headers: { 'Idempotency-Key': newIdempotencyKey() },
-            body: { quoteId: match.quoteId, preferredFulfillerMerchantId: pickupId },
+            body: { quoteId: match.quoteId, preferredFulfillerMerchantId: pickupId, quantity },
           },
         );
         navigate('/orders/' + selected.shoppingOrder.orderId + '?type=shopping');
         return;
       }
-      const fulfillment = await apiFetch<{ items: SupplierOption[] }>('/shopping/fulfillers');
+      const fulfillment = await apiFetch<{ items: SupplierOption[] }>('/shopping/fulfillers?locale=' + locale);
       if ((fulfillment.items ?? []).length === 0) throw new Error('no_supplier');
       setPicker({ requestId: created.requestId, quoteId: match.quoteId, suppliers: fulfillment.items });
     } catch {
@@ -239,7 +263,7 @@ export function ProductDetailPage() {
         {
           method: 'POST',
           headers: { 'Idempotency-Key': newIdempotencyKey() },
-          body: { quoteId: picker.quoteId, preferredFulfillerMerchantId: merchantId },
+          body: { quoteId: picker.quoteId, preferredFulfillerMerchantId: merchantId, quantity },
         },
       );
       setPicker(null);
@@ -265,27 +289,42 @@ export function ProductDetailPage() {
               {orderError}
             </span>
           ) : null}
-          {catalogMode ? (
-            <Button
-              size="sm"
-              testId="product-open-external"
-              onClick={() => {
-                const url = data?.catalog?.purchaseUrl;
-                if (url) window.open(url, '_blank', 'noopener,noreferrer');
-              }}
-            >
-              去{data?.catalog?.platform === 'jd' ? '京东' : ''}购买
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              testId="product-submit-lead"
-              disabled={quoteExpired || ordering}
-              onClick={() => void orderNow()}
-            >
-              {ordering ? t('common.loading') : t('detail.product.action.order_now')}
-            </Button>
-          )}
+          <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+            <div style={{ flex: 1 }}>
+              <Button
+                size="sm"
+                block
+                testId="product-buy-proxy"
+                disabled={ordering}
+                onClick={() => void orderNow()}
+              >
+                {ordering ? t('common.loading') : t('detail.product.action.buy_proxy')}
+              </Button>
+            </div>
+            <div style={{ flex: 1 }}>
+              <Button
+                size="sm"
+                block
+                testId="product-view-detail"
+                onClick={() => {
+                  // 兜底：历史数据可能缺协议（jingfen.jd.com/...），直接 open 会被当成站内路径。
+                  const raw = data?.sourceUrl ?? data?.catalog?.purchaseUrl ?? null;
+                  const url = raw
+                    ? /^https?:\/\//i.test(raw)
+                      ? raw
+                      : 'https://' + raw.replace(/^\/+/, '')
+                    : null;
+                  if (url) {
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                    return;
+                  }
+                  document.querySelector('[data-testid="product-gallery"]')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                {t('detail.product.action.view_detail')}
+              </Button>
+            </div>
+          </div>
         </div>
       }
     >
@@ -335,11 +374,34 @@ export function ProductDetailPage() {
           {/* 02 商品信息 */}
           <DetailSection no="02" title={t('detail.product.section.info')}>
             <span className="pd-title-main" data-testid="product-title">
-              {data.originalTitle}
+              {locale !== 'zh-CN' && data.translatedTitle ? data.translatedTitle : data.originalTitle}
             </span>
-            {data.translatedTitle ? <span className="pd-price-sub">{data.translatedTitle}</span> : null}
+            {data.translatedTitle ? (
+              <span className="pd-price-sub">
+                {locale !== 'zh-CN' ? data.originalTitle : data.translatedTitle}
+              </span>
+            ) : null}
             {data.translationStatus === 'machine_draft' ? (
               <span className="pd-badge">{t('detail.product.identity.machine_translation')}</span>
+            ) : null}
+            {data.brand || (data.categoryPath && data.categoryPath.length > 0) ? (
+              <div className="chips-wrap" data-testid="product-brand-category">
+                {data.brand ? <span className="qchip">{data.brand}</span> : null}
+                {(data.categoryPath ?? []).map((name) => (
+                  <span key={name} className="qchip">
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {data.shop && data.shop.name ? (
+              <div className="pd-row" data-testid="product-shop" style={{ marginTop: 6 }}>
+                <span>{t('detail.product.shop.label')}</span>
+                <span className="strong-11">
+                  {data.shop.name}
+                  {data.shop.level != null ? ' · ' + String(data.shop.level) : ''}
+                </span>
+              </div>
             ) : null}
           </DetailSection>
 
@@ -347,26 +409,58 @@ export function ProductDetailPage() {
           <DetailSection no="03" title={t('detail.product.section.price')} testId="product-quote">
             <span className="pd-price">{yuan(totalFen)}</span>
             <div className="col" style={{ gap: 6 }}>
+              <div className="pd-row" data-testid="product-quantity">
+                <span>{t('detail.product.quote.quantity')}</span>
+                <span className="row-gap10 align-center">
+                  <button
+                    type="button"
+                    className="qchip"
+                    aria-label="minus"
+                    disabled={quantity <= 1}
+                    onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                    data-testid="product-qty-minus"
+                  >
+                    −
+                  </button>
+                  <span className="strong-11" data-testid="product-qty-value">
+                    {String(quantity)}
+                  </span>
+                  <button
+                    type="button"
+                    className="qchip"
+                    aria-label="plus"
+                    disabled={quantity >= 99}
+                    onClick={() => setQuantity((current) => Math.min(99, current + 1))}
+                    data-testid="product-qty-plus"
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
               <div className="pd-row">
                 <span>{t('detail.product.quote.goods')}</span>
-                <span>{yuan(selectedSku ? selectedSku.priceFen : (data.quote?.goodsFen ?? data.catalog?.priceFen ?? 0))}</span>
+                <span data-testid="product-goods-total">{yuan(displayGoodsFen)}</span>
               </div>
               <div className="pd-row">
                 <span>{t('detail.product.quote.freight')}</span>
-                <span>{yuan(data.quote?.freightFen ?? 0)}</span>
+                <span>{yuan(displayFreightFen)}</span>
               </div>
               <div className="pd-row">
                 <span>{t('detail.product.quote.service_fee')}</span>
-                <span>{yuan(data.quote?.serviceFeeFen ?? 0)}</span>
+                <span data-testid="product-service-fee">{yuan(displayServiceFeeFen)}</span>
+              </div>
+              <div className="pd-row" style={{ borderTop: '1px solid var(--line-brand)', paddingTop: 6 }}>
+                <span>{t('detail.product.quote.total')}</span>
+                <span className="price" data-testid="product-total">{yuan(totalFen)}</span>
               </div>
             </div>
-            <span className="pd-price-sub">
-              {data.quote === null
-                ? '官方目录商品 · 点击下方按钮前往官方平台购买'
-                : quoteExpired
+            {data.quote === null ? null : (
+              <span className="pd-price-sub">
+                {quoteExpired
                   ? t('detail.product.quote.expired')
                   : t('detail.product.quote.valid_until') + new Date(data.quote.expiresAt).toLocaleTimeString()}
-            </span>
+              </span>
+            )}
           </DetailSection>
 
           {/* 04 小二哥建议 */}
@@ -430,18 +524,18 @@ export function ProductDetailPage() {
             </div>
             <div className="pd-row" style={{ alignItems: 'center' }}>
               <span>{t('detail.product.delivery.code')}</span>
-              <span className="pd-code" data-testid="product-pickup-code">
-                {pickupCode}
+              <span className="pd-price-sub" data-testid="product-pickup-code">
+                {t('detail.product.delivery.code_hint')}
               </span>
             </div>
             {data.delivery.note ? <span className="pd-price-sub">{data.delivery.note}</span> : null}
           </DetailSection>
 
-          {/* 06 规格 */}
-          <DetailSection no="06" title={t('detail.product.sku.title')} testId="product-skus">
+          {/* 06 规格（原 06 选择规格 + 07 规格参数 合并） */}
+          <DetailSection no="06" title={t('detail.product.attributes.title')} testId="product-skus">
             {data.skus.length > 0 ? (
               <>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} data-testid="product-sku-options">
                   {data.skus.map((sku) => (
                     <button
                       key={sku.skuId}
@@ -457,30 +551,47 @@ export function ProductDetailPage() {
                 </div>
                 {selectedSku?.plainHint ? <span className="pd-price-sub">{selectedSku.plainHint}</span> : null}
               </>
-            ) : (
-              <div className="pd-empty">{t('detail.product.sku.empty')}</div>
-            )}
+            ) : null}
+
+            {data.params && data.params.length > 0
+              ? data.params.slice(0, 12).map((attribute) => (
+                  <div key={attribute.name + attribute.value} className="pd-row" data-testid="product-param-row">
+                    <span>{attribute.name}</span>
+                    <span>{attribute.value}</span>
+                  </div>
+                ))
+              : data.attributes.length > 0
+              ? data.attributes.slice(0, 6).map((attribute) => (
+                  <div key={attribute.code} className="pd-row" data-testid="product-attribute-row">
+                    <span>{attribute.name}</span>
+                    <span>
+                      {attribute.value}
+                      {attribute.unit ? ' ' + attribute.unit : ''}
+                    </span>
+                  </div>
+                ))
+              : data.brand || (data.categoryPath && data.categoryPath.length > 0) ? (
+                  <div data-testid="product-attributes">
+                    {data.brand ? (
+                      <div className="pd-row">
+                        <span>{t('detail.product.brand.label')}</span>
+                        <span>{data.brand}</span>
+                      </div>
+                    ) : null}
+                    {data.categoryPath && data.categoryPath.length > 0 ? (
+                      <div className="pd-row">
+                        <span>{t('detail.product.category.label')}</span>
+                        <span>{data.categoryPath.join(' > ')}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : data.skus.length === 0 ? (
+                  <div className="pd-empty">{t('detail.product.attributes.empty')}</div>
+                ) : null}
           </DetailSection>
 
-          {/* 07 规格参数 */}
-          <DetailSection no="07" title={t('detail.product.attributes.title')} testId="product-attributes">
-            {data.attributes.length > 0 ? (
-              data.attributes.slice(0, 6).map((attribute) => (
-                <div key={attribute.code} className="pd-row">
-                  <span>{attribute.name}</span>
-                  <span>
-                    {attribute.value}
-                    {attribute.unit ? ' ' + attribute.unit : ''}
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="pd-empty">{t('detail.product.attributes.empty')}</div>
-            )}
-          </DetailSection>
-
-          {/* 08 购买与售后 */}
-          <DetailSection no="08" title={t('detail.product.disclosure.title')} testId="product-disclosures">
+          {/* 07 购买与售后（原 08） */}
+          <DetailSection no="07" title={t('detail.product.disclosure.title')} testId="product-disclosures">
             {data.disclosures.length > 0 ? (
               <>
                 <button type="button" className="qchip" style={{ alignSelf: 'flex-start' }} onClick={() => setDisclosureOpen((v) => !v)}>
@@ -501,10 +612,23 @@ export function ProductDetailPage() {
           </DetailSection>
 
           {/* 09 评价 */}
-          <DetailSection no="09" title={t('detail.product.reviews.title')} testId="product-reviews">
-            {data.reviewsSummary.sampleCount > 0 ? (
-              <div className="pd-row">
-                <span>★ {String(data.reviewsSummary.average ?? '')}</span>
+          <DetailSection no="08" title={t('detail.product.reviews.title')} testId="product-reviews">
+            {data.sales30d != null && data.sales30d > 0 ? (
+              <div className="pd-row" data-testid="product-sales30d">
+                <span>{t('detail.product.reviews.sales30d')}</span>
+                <span>{String(data.sales30d)}</span>
+              </div>
+            ) : null}
+            {data.reviewsSummary.sampleCount > 0 || data.reviewsSummary.goodRate != null ? (
+              <div className="pd-row" data-testid="product-reviews-summary">
+                {data.reviewsSummary.average != null ? (
+                  <span>★ {String(data.reviewsSummary.average)}</span>
+                ) : null}
+                {data.reviewsSummary.goodRate != null ? (
+                  <span>
+                    {t('detail.product.reviews.good_rate')} {String(data.reviewsSummary.goodRate)}%
+                  </span>
+                ) : null}
                 <span>
                   {String(data.reviewsSummary.sampleCount)} {t('detail.product.reviews.count')}
                 </span>
@@ -513,6 +637,22 @@ export function ProductDetailPage() {
               <div className="pd-empty">{t('detail.product.reviews.empty')}</div>
             )}
           </DetailSection>
+
+          {data.detailImages && data.detailImages.length > 0 ? (
+            <DetailSection no="09" title={t('detail.product.detail_images.title')} testId="product-detail-images">
+              <div className="col" style={{ gap: 6 }}>
+                {data.detailImages.map((url, index) => (
+                  <img
+                    key={url + String(index)}
+                    src={url}
+                    alt={t('detail.product.detail_images.title')}
+                    loading="lazy"
+                    style={{ width: '100%', display: 'block', borderRadius: 8 }}
+                  />
+                ))}
+              </div>
+            </DetailSection>
+          ) : null}
         </div>
       ) : null}
 

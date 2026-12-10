@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { merchantApi, KttError } from '@ktt/contracts';
-import type { KyselyIdempotencyRepository } from '@ktt/db';
+import type { KyselyIdempotencyRepository, Repositories } from '@ktt/db';
 import type { DispatchStatus, ShoppingOrderStatus } from '@ktt/domain-shopping';
 import type { ShoppingUseCases } from '../bootstrap/shopping.ts';
 import type { LeadUseCases } from '../bootstrap/lead.ts';
@@ -18,6 +18,7 @@ export interface MerchantShoppingRouteDeps {
   shopping: ShoppingUseCases;
   lead: LeadUseCases;
   idempotency: KyselyIdempotencyRepository;
+  repositories: Repositories;
 }
 
 const dispatchPathParams = z.object({ id: z.string().uuid() });
@@ -47,8 +48,25 @@ export async function registerMerchantShoppingRoutes(app: AppFastify, deps: Merc
       ...(status ? { status } : {}),
       cursor: query.cursor ?? null,
     });
+    // 派单列表带上代购链接与「是否已按链接下单」，供服务商直接复制并标记。
+    const orders = await Promise.all(
+      page.items.map((task) => deps.repositories.shoppingOrders.findById(task.shoppingOrderId)),
+    );
+    const orderById = new Map(orders.filter((order) => order !== null).map((order) => [order.id, order]));
     return reply.send(
-      envelope(request, { items: page.items.map(dispatchTaskViewFrom), nextCursor: page.nextCursor }),
+      envelope(request, {
+        items: page.items.map((task) => {
+          const order = orderById.get(task.shoppingOrderId) ?? null;
+          return {
+            ...dispatchTaskViewFrom(task),
+            sourceUrl: order?.sourceUrl ?? null,
+            sourceLinkUsed: order?.sourceLinkUsed ?? false,
+            pickupCode: order?.pickupCode ?? null,
+            pickupRedeemedAt: order?.pickupRedeemedAt ? order.pickupRedeemedAt.toISOString() : null,
+          };
+        }),
+        nextCursor: page.nextCursor,
+      }),
     );
   });
 
@@ -97,6 +115,39 @@ export async function registerMerchantShoppingRoutes(app: AppFastify, deps: Merc
         },
       );
       return sendIdempotentOutcome(reply, outcome);
+    },
+  );
+
+  // 提货码核销：仅订单归属商家、且只能核销一次。
+  app.post(
+    '/merchant/shopping-orders/:id/redeem-pickup',
+    { schema: { params: orderPathParams } },
+    async (request, reply) => {
+      const { actor, merchantId } = requireMerchantScope(request, 'merchant.order.respond');
+      const params = request.params as z.infer<typeof orderPathParams>;
+      const order = await deps.shopping.orders.redeemPickupCode({
+        merchantId,
+        orderId: params.id,
+        staffUserId: actor.staffUserId,
+      });
+      return reply.send(envelope(request, { order: shoppingOrderViewFrom(order) }));
+    },
+  );
+
+  // 代购商确认「已按联盟链接下单」：人工标记，用于返点对账。
+  app.patch(
+    '/merchant/shopping-orders/:id/source-link-used',
+    { schema: { params: orderPathParams, body: z.object({ used: z.boolean() }) } },
+    async (request, reply) => {
+      const { merchantId } = requireMerchantScope(request, 'merchant.order.respond');
+      const params = request.params as z.infer<typeof orderPathParams>;
+      const body = request.body as { used: boolean };
+      const order = await deps.shopping.orders.setSourceLinkUsed({
+        merchantId,
+        orderId: params.id,
+        used: body.used,
+      });
+      return reply.send(envelope(request, { order: shoppingOrderViewFrom(order) }));
     },
   );
 

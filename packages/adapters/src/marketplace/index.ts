@@ -8,5 +8,7 @@ export * from './stub-provider.ts';
 export * from './real-provider.ts';
 export * from './pdd-protocol.ts';
 export * from './jd-protocol.ts';
+export * from './jd-order.ts';
+export * from './jd-bigfield.ts';
 export * from './platform-providers.ts';
 export * from './factory.ts';

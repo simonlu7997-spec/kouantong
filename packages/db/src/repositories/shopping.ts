@@ -147,6 +147,11 @@ function mapOrder(row: {
   fulfiller_fee_fen: string;
   total_payable_fen: string;
   payment_mode: PaymentMode;
+  source_url: string | null;
+  source_link_used: boolean;
+  pickup_code: string | null;
+  pickup_redeemed_at: Date | null;
+  pickup_redeemed_by: string | null;
   external_purchase_no: string | null;
   status: ShoppingOrderStatus;
   version: number;
@@ -167,6 +172,11 @@ function mapOrder(row: {
     fulfillerFeeFen: Number(row.fulfiller_fee_fen),
     totalPayableFen: Number(row.total_payable_fen),
     paymentMode: row.payment_mode,
+    sourceUrl: row.source_url,
+    sourceLinkUsed: row.source_link_used,
+    pickupCode: row.pickup_code,
+    pickupRedeemedAt: row.pickup_redeemed_at,
+    pickupRedeemedBy: row.pickup_redeemed_by,
     externalPurchaseNo: row.external_purchase_no,
     status: row.status,
     version: row.version,
@@ -401,6 +411,8 @@ export class KyselyShoppingOrderRepository {
         fulfiller_fee_fen: input.fulfillerFeeFen,
         total_payable_fen: input.totalPayableFen,
         payment_mode: input.paymentMode,
+        source_url: input.sourceUrl ?? null,
+        pickup_code: input.pickupCode ?? null,
         status: input.status,
       })
       .returningAll()
@@ -437,6 +449,29 @@ export class KyselyShoppingOrderRepository {
     const page = hasMore ? rows.slice(0, pageSize) : rows;
     const last = page[page.length - 1];
     return { items: page.map(mapOrder), nextCursor: hasMore && last ? encodeCursor(last) : null };
+  }
+
+  /** 核销提货码：仅首次生效（并发下由 WHERE 条件保证）。 */
+  async redeemPickupCode(id: string, staffUserId: string, at: Date): Promise<ShoppingOrderRecord | null> {
+    const row = await this.db
+      .updateTable('shopping_orders')
+      .set({ pickup_redeemed_at: at, pickup_redeemed_by: staffUserId, updated_at: at })
+      .where('id', '=', id)
+      .where('pickup_redeemed_at', 'is', null)
+      .returningAll()
+      .executeTakeFirst();
+    return row ? mapOrder(row) : null;
+  }
+
+  /** 代购商确认「已通过联盟链接下单」：人工标记，用于返点对账。 */
+  async setSourceLinkUsed(id: string, used: boolean): Promise<ShoppingOrderRecord | null> {
+    const row = await this.db
+      .updateTable('shopping_orders')
+      .set({ source_link_used: used, updated_at: new Date() })
+      .where('id', '=', id)
+      .returningAll()
+      .executeTakeFirst();
+    return row ? mapOrder(row) : null;
   }
 
   async updateStatusOptimistic(input: ShoppingOrderUpdateInput): Promise<ShoppingOrderRecord | null> {

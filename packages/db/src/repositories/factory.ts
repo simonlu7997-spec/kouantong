@@ -30,6 +30,7 @@ import { KyselyDetailExtrasRepository } from './detail-extras.ts';
 import { KyselyHotelInventoryBatchRepository } from './hotel-inventory-batch.ts';
 import { KyselyPaymentSplitRepository, KyselyPaymentTransactionRepository } from './payment.ts';
 import { KyselyCatalogSearchRepository } from './catalog-search.ts';
+import { KyselyJdUnionOrderRepository } from './jd-union-order.ts';
 import { KyselyAdminReadRepository } from './admin.ts';
 import {
   KyselyDispatchTaskRepository,
@@ -107,6 +108,7 @@ export interface Repositories {
   sourcePlatforms: KyselySourcePlatformRepository;
   marketplaceSyncCursors: KyselyMarketplaceSyncCursorRepository;
   catalogSearch: KyselyCatalogSearchRepository;
+  jdUnionOrders: KyselyJdUnionOrderRepository;
   shoppingRequests: KyselyShoppingRequestRepository;
   shoppingQuotes: KyselyShoppingQuoteRepository;
   shoppingOrders: KyselyShoppingOrderRepository;
@@ -171,6 +173,7 @@ export function createRepositories(executor: DbExecutor): Repositories {
     sourcePlatforms: new KyselySourcePlatformRepository(executor),
     marketplaceSyncCursors: new KyselyMarketplaceSyncCursorRepository(executor),
     catalogSearch: new KyselyCatalogSearchRepository(executor),
+    jdUnionOrders: new KyselyJdUnionOrderRepository(executor),
     shoppingRequests: new KyselyShoppingRequestRepository(executor),
     shoppingQuotes: new KyselyShoppingQuoteRepository(executor),
     shoppingOrders: new KyselyShoppingOrderRepository(executor),

@@ -34,6 +34,7 @@ import { buildCommunicationUseCases } from './bootstrap/communication.ts';
 import { buildPaymentUseCases } from './bootstrap/payment.ts';
 import { buildMemoryJobUseCases } from './bootstrap/memory-jobs.ts';
 import { buildWorkerSchedules, collectJobHandlers } from './bootstrap/job-handlers.ts';
+import { createJdUnionOrderSyncHandler } from './services/jd-union-order-sync.ts';
 
 export const WORKER_SERVICE_NAME = 'kouantong-worker';
 
@@ -142,6 +143,31 @@ export async function start(): Promise<void> {
         }
       : undefined;
 
+  /**
+   * 京东联盟订单行每日补拉：只有 JD provider=real 且 Key/Secret 都存在时才注册；
+   * 否则不产生调度，也不伪造「已同步」。
+   */
+  const jdUnionCredentials =
+    env.MARKETPLACE_JD_PROVIDER === 'real' &&
+    env.MARKETPLACE_JD_APP_KEY &&
+    env.MARKETPLACE_JD_APP_SECRET
+      ? {
+          gatewayUrl: 'https://api.jd.com/routerjson',
+          appKey: env.MARKETPLACE_JD_APP_KEY,
+          appSecret: env.MARKETPLACE_JD_APP_SECRET,
+        }
+      : null;
+  const jdUnionOrderSync = jdUnionCredentials
+    ? createJdUnionOrderSyncHandler({
+        repository: repositories.jdUnionOrders,
+        credentials: jdUnionCredentials,
+        logger: {
+          info: (obj, msg) => console.log(JSON.stringify({ ...(obj as object), msg })),
+          error: (obj, msg) => console.error(JSON.stringify({ ...(obj as object), msg })),
+        },
+      })
+    : undefined;
+
   const heartbeat = new WorkerHeartbeat({
     staleMs: env.WORKER_HEARTBEAT_STALE_MS,
     ...(env.WORKER_HEARTBEAT_FILE ? { filePath: env.WORKER_HEARTBEAT_FILE, workerId: WORKER_SERVICE_NAME } : {}),
@@ -160,6 +186,7 @@ export async function start(): Promise<void> {
       detailLeadRetention,
       ...(merchantSearchRollout ? { merchantSearchRollout } : {}),
       memory: memoryJobs.handlers,
+      ...(jdUnionOrderSync ? { jdUnionOrderSync } : {}),
     }),
     clock: systemClock,
     onError: (job, error) =>
@@ -172,7 +199,10 @@ export async function start(): Promise<void> {
     batchSize: env.WORKER_BATCH_SIZE,
     concurrency: env.WORKER_CONCURRENCY,
     maxBackoffMs: env.WORKER_MAX_BACKOFF_MS,
-    schedules: buildWorkerSchedules(env, { audioCleanupJobType: communication.audioCleanup.jobType }),
+    schedules: buildWorkerSchedules(env, {
+      audioCleanupJobType: communication.audioCleanup.jobType,
+      jdUnionOrderSyncEnabled: Boolean(jdUnionOrderSync),
+    }),
     onError: (error) => console.error(JSON.stringify({ err: String(error), msg: '消费者领取/执行失败（退避重试）' })),
     onTick: (summary) => {
       if (summary.claimed > 0) console.log(JSON.stringify({ ...summary, msg: '消费者完成一轮处理' }));

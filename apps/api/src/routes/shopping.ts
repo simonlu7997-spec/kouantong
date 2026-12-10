@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { paginationQuerySchema, publicApi, KttError } from '@ktt/contracts';
 import { encryptField } from '@ktt/domain-identity';
+import { SHOPPING_SERVICE_FEE_RATE } from '@ktt/domain-shopping';
 import type { KyselyIdempotencyRepository, Repositories } from '@ktt/db';
 import type { ShoppingUseCases } from '../bootstrap/shopping.ts';
 import type { PaymentUseCases } from '../bootstrap/payment.ts';
@@ -36,6 +37,19 @@ export interface ShoppingRouteDeps {
   fieldEncryptionKey: string;
 }
 
+/**
+ * 官方商品链接规范化：历史同步数据里可能缺少协议（如 jingfen.jd.com/...），
+ * 浏览器会把它当成站内相对路径 → 跳回首页，这里统一补 https://。
+ */
+function absoluteSourceUrl(value: string | null | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('//')) return 'https:' + trimmed;
+  return 'https://' + trimmed.replace(/^\/+/, '');
+}
+
 const requestPathParams = z.object({ id: z.string().uuid() });
 const orderPathParams = z.object({ id: z.string().uuid() });
 
@@ -44,19 +58,43 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
    * GET /shopping/fulfillers —— 可接代搜派单的商家（宾馆或代搜履约商）。
    * 用户在选完报价后指定由谁来履约，通常就是自己入住的酒店。
    */
-  app.get('/shopping/fulfillers', async (request, reply) => {
-    requireVisitor(request);
-    const items = await deps.shopping.fulfillers.listActiveFulfillers(50);
-    return reply.send(
-      envelope(request, {
-        items: items.map((item) => ({
-          merchantId: item.id,
-          displayName: item.displayName,
-          addressText: item.addressText,
-        })),
-      }),
-    );
-  });
+  app.get(
+    '/shopping/fulfillers',
+    {
+      schema: {
+        querystring: z.object({
+          locale: z.enum(['zh-CN', 'ru-RU', 'kk-KZ']).optional(),
+        }),
+      },
+    },
+    async (request, reply) => {
+      requireVisitor(request);
+      const query = request.query as { locale?: 'zh-CN' | 'ru-RU' | 'kk-KZ' };
+      const items = await deps.shopping.fulfillers.listActiveFulfillers(50);
+      // 代购服务商的名字与地址也走商家译文：俄语/哈语页面显示对应语言，缺失回落中文。
+      const translations = await deps.repositories.merchants.listTranslationsFor(items.map((item) => item.id));
+      const pick = (merchantId: string) => {
+        const list = translations.get(merchantId) ?? [];
+        return (
+          list.find((entry) => entry.locale === query.locale) ??
+          list.find((entry) => entry.locale === 'zh-CN') ??
+          null
+        );
+      };
+      return reply.send(
+        envelope(request, {
+          items: items.map((item) => {
+            const translation = pick(item.id);
+            return {
+              merchantId: item.id,
+              displayName: translation?.displayName ?? item.displayName,
+              addressText: translation?.addressText ?? item.addressText,
+            };
+          }),
+        }),
+      );
+    },
+  );
 
   app.post('/shopping/requests', { schema: { body: publicApi.shoppingRequestInputSchema } }, async (request, reply) => {
     const visitorId = requireVisitor(request);
@@ -144,6 +182,7 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
             ...(body.preferredFulfillerMerchantId !== undefined
               ? { preferredFulfillerMerchantId: body.preferredFulfillerMerchantId }
               : {}),
+            ...(body.quantity !== undefined ? { quantity: body.quantity } : {}),
           });
           return {
             status: 200,
@@ -159,18 +198,103 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
     },
   );
 
-  app.get('/shopping-orders/:id', { schema: { params: orderPathParams } }, async (request, reply) => {
-    const visitorId = requireVisitor(request);
-    const params = request.params as z.infer<typeof orderPathParams>;
-    const detail = await deps.shopping.orders.getDetailForVisitor({ visitorId, orderId: params.id });
-    return reply.send(
-      envelope(request, {
-        order: shoppingOrderViewFrom(detail.order),
-        quote: detail.quote ? shoppingQuoteViewFrom(detail.quote) : null,
-        dispatch: detail.dispatchTask ? dispatchTaskViewFrom(detail.dispatchTask) : null,
-      }),
-    );
-  });
+  app.get(
+    '/shopping-orders/:id',
+    {
+      schema: {
+        params: orderPathParams,
+        // locale 可选：老客户端不带时按中文返回，不影响既有行为。
+        querystring: z.object({ locale: publicApi.merchantListQuerySchema.shape.locale.optional() }),
+      },
+    },
+    async (request, reply) => {
+      const visitorId = requireVisitor(request);
+      const params = request.params as z.infer<typeof orderPathParams>;
+      const query = request.query as { locale?: 'zh-CN' | 'ru-RU' | 'kk-KZ' };
+      const locale = query.locale ?? 'zh-CN';
+      const detail = await deps.shopping.orders.getDetailForVisitor({ visitorId, orderId: params.id });
+
+      /**
+       * 代购服务商名称/地址按语言投影：优先 merchant_translations，
+       * 缺失回退商家主记录（中文）。订单页要能看到「由谁代购、去哪儿取」。
+       */
+      let fulfiller: { merchantId: string; displayName: string; addressText: string | null } | null = null;
+      const fulfillerId = detail.order.fulfillerMerchantId;
+      if (fulfillerId) {
+        const merchant = await deps.repositories.merchants.findById(fulfillerId);
+        if (merchant) {
+          const translations = await deps.repositories.merchants.listTranslationsFor([fulfillerId]);
+          const list = translations.get(fulfillerId) ?? [];
+          const picked =
+            list.find((item) => item.locale === locale) ??
+            list.find((item) => item.locale === 'zh-CN') ??
+            null;
+          fulfiller = {
+            merchantId: fulfillerId,
+            displayName: picked?.displayName ?? merchant.displayName,
+            addressText:
+              picked?.addressText && picked.addressText.trim().length > 0
+                ? picked.addressText
+                : merchant.addressText ?? null,
+          };
+        }
+      }
+
+      /** 商品标题本地化：报价快照里存的是中文原题，用商品标题译文覆盖。 */
+      let quote = detail.quote ? shoppingQuoteViewFrom(detail.quote) : null;
+      if (quote && locale !== 'zh-CN' && quote.productId) {
+        const productDetail = await deps.repositories.productDetails
+          .getDetail(quote.productId)
+          .catch(() => null);
+        const translatedTitle = productDetail?.titleTranslations.find((item) => item.locale === locale);
+        if (translatedTitle && translatedTitle.title.length > 0) {
+          quote = { ...quote, title: translatedTitle.title };
+        }
+      }
+
+      return reply.send(
+        envelope(request, {
+          order: shoppingOrderViewFrom(detail.order),
+          quote,
+          dispatch: detail.dispatchTask ? dispatchTaskViewFrom(detail.dispatchTask) : null,
+          fulfiller,
+        }),
+      );
+    },
+  );
+
+  /** 未付款取消：仅 pending_payment / pending_quote；已取消幂等返回。 */
+  app.post(
+    '/shopping-orders/:id/cancel',
+    { schema: { params: orderPathParams, body: publicApi.shoppingOrderCancelInputSchema } },
+    async (request, reply) => {
+      const visitorId = requireVisitor(request);
+      const params = request.params as z.infer<typeof orderPathParams>;
+      const body = request.body as z.infer<typeof publicApi.shoppingOrderCancelInputSchema>;
+      const outcome = await runIdempotent(
+        {
+          repository: deps.idempotency,
+          scope: 'cancelShoppingOrder:' + visitorId,
+          key: idempotencyKeyOf(request),
+          request,
+          body,
+        },
+        async () => {
+          const order = await deps.shopping.orders.cancelOrderForVisitor({
+            visitorId,
+            orderId: params.id,
+            ...(body.reasonCode !== undefined ? { reasonCode: body.reasonCode } : {}),
+          });
+          return {
+            status: 200,
+            body: envelope(request, { order: shoppingOrderViewFrom(order) }),
+            resourceId: order.id,
+          };
+        },
+      );
+      return sendIdempotentOutcome(reply, outcome);
+    },
+  );
 
   app.post(
     '/shopping-orders/:id/confirm-delivery',
@@ -269,51 +393,207 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
       const profile = detail.profile;
       // 目录商品（如京东精选池同步进来的商品）没有商家报价，走「外部购买」降级详情：
       // 展示官方标题/图/价并给出官方购买链接，而不是直接 409 让用户什么都看不到。
-      if (!profile) {
-        const pickFallback = <T extends { locale: string }>(items: T[]): T | undefined =>
+      /**
+       * 无有效报价（目录商品 / 报价过期）时的完整详情：
+       * 仍返回标题、图集、属性、参数披露，避免用户点进来只看到错误页。
+       */
+      const buildMissingQuoteDetail = (quoteState: 'missing' | 'expired') => {
+        const pickT = <T extends { locale: string }>(items: T[]): T | undefined =>
           items.find((item) => item.locale === query.locale) ??
           items.find((item) => item.locale === 'zh-CN') ??
           items[0];
-        const fallbackTranslation = pickFallback(detail.translations);
-        const fallbackGallery = [detail.imageUrl, ...(detail.galleryUrls ?? [])].filter(
-          (url): url is string => typeof url === 'string' && url.length > 0,
-        );
-        return reply.send(
-          envelope(request, {
-            productId: detail.productId,
-            originalTitle: detail.titleZh,
-            translatedTitle: fallbackTranslation?.translatedTitle ?? null,
-            translationStatus: fallbackTranslation?.translationStatus ?? 'fallback_zh',
-            media: fallbackGallery.slice(0, 3).map((url) => ({
-              url,
-              sceneType: 'gallery' as const,
-              authorizationStatus: 'pending' as const,
-              caption: null,
-            })),
-            quote: null,
-            catalog: {
-              mode: 'external' as const,
-              platform: detail.sourcePlatform,
-              priceFen: detail.minPriceFen ?? 0,
-              purchaseUrl: detail.sourceUrl,
-            },
-            recommendation: {
-              reasonText: fallbackTranslation?.recommendationReason ?? '',
-              factTags: detail.sellerName ? [detail.sellerName] : [],
-              degraded: true,
-            },
-            // 前端按非空对象渲染交付模块：给空结构而不是 null，避免 data.delivery.daysMin 抛错白屏。
-            delivery: { daysMin: null, daysMax: null, pointType: 'unknown' as const, note: '' },
-            skus: [],
-            attributes: [],
-            disclosures: [],
-            reviewsSummary: { average: null, sampleCount: 0, sourceLabel: 'official_catalog' },
-            actions: ['openExternal'],
-          }),
-        );
+        const fallbackTranslation = pickT(detail.translations);
+        // 目录商品没有「详情翻译」，但有「商品级译文」（DeepSeek 批量翻译）。
+        const titleTranslation = detail.titleTranslations.find((item) => item.locale === query.locale);
+        // 图集优先用同步到的 imageInfo.imageList（最多 8 张），不足再回退主图 + 详情图集。
+        const catalogAttrs = (detail.catalogAttributes ?? {}) as Record<string, unknown>;
+        const attrsGallery = Array.isArray(catalogAttrs.gallery)
+          ? (catalogAttrs.gallery as unknown[]).map((item) => String(item ?? '')).filter((url) => url.length > 0)
+          : [];
+        const fallbackGallery = (
+          attrsGallery.length > 0 ? attrsGallery : [detail.imageUrl, ...(detail.galleryUrls ?? [])]
+        ).filter((url): url is string => typeof url === 'string' && url.length > 0);
+        const catalogPrice =
+          catalogAttrs.priceInfo && typeof catalogAttrs.priceInfo === 'object'
+            ? (catalogAttrs.priceInfo as Record<string, unknown>)
+            : null;
+        const catalogCoupons = Array.isArray(catalogAttrs.coupons)
+          ? (catalogAttrs.coupons as Array<Record<string, unknown>>)
+              .map((coupon) => ({
+                discountFen: Number(coupon.discountFen ?? 0),
+                quotaFen: Number(coupon.quotaFen ?? 0),
+                link: typeof coupon.link === 'string' ? coupon.link : null,
+                endAt: typeof coupon.end === 'number' ? coupon.end : null,
+              }))
+              .filter((coupon) => coupon.discountFen > 0)
+              .slice(0, 5)
+          : [];
+        // 店铺名 / 类目名优先取三语译文（attributes.i18n），缺失回退中文原文。
+        const catalogI18n =
+          catalogAttrs.i18n && typeof catalogAttrs.i18n === 'object'
+            ? (catalogAttrs.i18n as Record<string, { shopName?: string; categoryPath?: string[]; brand?: string }>)
+            : null;
+        const catalogI18nEntry = catalogI18n
+          ? (catalogI18n[query.locale] ?? catalogI18n['zh-CN'] ?? null)
+          : null;
+        const catalogShop =
+          catalogAttrs.shopInfo && typeof catalogAttrs.shopInfo === 'object'
+            ? (() => {
+                const shop = catalogAttrs.shopInfo as Record<string, unknown>;
+                const localizedName =
+                  catalogI18nEntry && typeof catalogI18nEntry.shopName === 'string' && catalogI18nEntry.shopName.trim()
+                    ? catalogI18nEntry.shopName
+                    : null;
+                return {
+                  name: localizedName ?? (shop.shopName ? String(shop.shopName) : null),
+                  level: typeof shop.shopLevel === 'number' ? shop.shopLevel : null,
+                };
+              })()
+            : null;
+        const catalogCategoryPath =
+          catalogI18nEntry &&
+          Array.isArray(catalogI18nEntry.categoryPath) &&
+          catalogI18nEntry.categoryPath.length > 0
+            ? catalogI18nEntry.categoryPath.map(String)
+            : Array.isArray(catalogAttrs.categoryPath)
+              ? (catalogAttrs.categoryPath as unknown[]).map((item) => String(item ?? '')).filter(Boolean)
+              : [];
+        const catalogBrand =
+          catalogI18nEntry && typeof catalogI18nEntry.brand === 'string' && catalogI18nEntry.brand.trim()
+            ? catalogI18nEntry.brand
+            : catalogAttrs.brandName
+              ? String(catalogAttrs.brandName)
+              : null;
+        const catalogSales30d =
+          typeof catalogAttrs.inOrderCount30Days === 'number' ? catalogAttrs.inOrderCount30Days : null;
+        // 京东大字段（sceneId=1）：图文详情长图 + 商品参数。
+        const catalogBigfield =
+          catalogAttrs.bigfield && typeof catalogAttrs.bigfield === 'object'
+            ? (catalogAttrs.bigfield as Record<string, unknown>)
+            : null;
+        const catalogDetailImages = Array.isArray(catalogBigfield?.detailImages)
+          ? (catalogBigfield?.detailImages as unknown[])
+              .map((url) => String(url ?? ''))
+              .filter((url) => url.length > 0)
+              .slice(0, 30)
+          : [];
+        const catalogParams = Array.isArray(catalogBigfield?.params)
+          ? (catalogBigfield?.params as Array<Record<string, unknown>>)
+              .map((item) => ({ name: String(item.name ?? ''), value: String(item.value ?? '') }))
+              .filter((item) => item.name !== '' && item.value !== '')
+              .slice(0, 40)
+          : [];
+        const attributes = detail.attributes
+          .map((attribute) => {
+            const value = pickT(attribute.values);
+            return {
+              code: attribute.attributeCode,
+              name: value?.name ?? attribute.attributeCode,
+              value: value?.value ?? '',
+              unit: value?.unit ?? null,
+            };
+          })
+          .filter((attribute) => attribute.value.length > 0)
+          .slice(0, 20);
+        const disclosures = detail.disclosures
+          .map((disclosure) => {
+            const text = pickT(disclosure.texts);
+            return { code: disclosure.disclosureCode, text: text?.text ?? '', requiredAck: disclosure.requiredAck };
+          })
+          .filter((disclosure) => disclosure.text.length > 0)
+          .slice(0, 10);
+        return {
+          productId: detail.productId,
+          sourceUrl: absoluteSourceUrl(detail.sourceUrl),
+          originalTitle: detail.titleZh,
+          translatedTitle: fallbackTranslation?.translatedTitle ?? titleTranslation?.title ?? null,
+          translationStatus:
+            fallbackTranslation?.translationStatus ??
+            (titleTranslation ? 'machine_draft' : 'fallback_zh'),
+          media: fallbackGallery.slice(0, 8).map((url) => ({
+            url,
+            sceneType: 'gallery' as const,
+            authorizationStatus: 'pending' as const,
+            caption: null,
+          })),
+          quote: null,
+          catalog: detail.sourceUrl
+            ? {
+                mode: 'external' as const,
+                platform: detail.sourcePlatform,
+                priceFen: detail.minPriceFen ?? 0,
+                purchaseUrl: absoluteSourceUrl(detail.sourceUrl) ?? '',
+                // 官方价格结构：现价 / 最低价 / 券后最低价（单位：分）
+                originalPriceFen:
+                  catalogPrice && typeof catalogPrice.priceFen === 'number' ? catalogPrice.priceFen : null,
+                lowestPriceFen:
+                  catalogPrice && typeof catalogPrice.lowestPriceFen === 'number'
+                    ? catalogPrice.lowestPriceFen
+                    : null,
+                lowestCouponPriceFen:
+                  catalogPrice && typeof catalogPrice.lowestCouponPriceFen === 'number'
+                    ? catalogPrice.lowestCouponPriceFen
+                    : null,
+              }
+            : null,
+          // 官方优惠券（领券链接由京东提供）
+          coupons: catalogCoupons,
+          shop: catalogShop,
+          brand: catalogBrand,
+          categoryPath: catalogCategoryPath,
+          sales30d: catalogSales30d,
+          /** 图文详情长图（京东大字段 detailImages，已转 https）。 */
+          detailImages: catalogDetailImages,
+          /** 商品参数（京东大字段 propGroups 解析）。 */
+          params: catalogParams,
+          quoteState,
+          recommendation: (() => {
+            // 目录商品的建议由 DeepSeek 依据事实生成并缓存在 products.attributes.aiAdvice；
+            // 缺失时回退历史静态文案并标记 degraded（前端会显示「参考信息」）。
+            const adviceMap =
+              catalogAttrs.aiAdvice && typeof catalogAttrs.aiAdvice === 'object'
+                ? (catalogAttrs.aiAdvice as Record<string, { text?: string }>)
+                : null;
+            const advice = adviceMap
+              ? (adviceMap[query.locale] ?? adviceMap['zh-CN'])
+              : null;
+            const adviceText = advice && typeof advice.text === 'string' ? advice.text : '';
+            const shopName =
+              catalogAttrs.shopInfo && typeof catalogAttrs.shopInfo === 'object'
+                ? String((catalogAttrs.shopInfo as Record<string, unknown>).shopName ?? '')
+                : '';
+            const brandName = catalogAttrs.brandName ? String(catalogAttrs.brandName) : '';
+            const sales =
+              typeof catalogAttrs.inOrderCount30Days === 'number'
+                ? '30天售' + String(catalogAttrs.inOrderCount30Days)
+                : '';
+            const factTags = [brandName, shopName, sales].filter((tag) => tag.length > 0).slice(0, 4);
+            return {
+              reasonText: adviceText !== '' ? adviceText : (fallbackTranslation?.recommendationReason ?? ''),
+              factTags,
+              degraded: adviceText === '',
+            };
+          })(),
+          delivery: { daysMin: null, daysMax: null, pointType: 'unknown' as const, note: '' },
+          skus: [],
+          attributes,
+          disclosures,
+          reviewsSummary: (() => {
+            const comments = typeof catalogAttrs.comments === 'number' ? catalogAttrs.comments : 0;
+            const goodRate =
+              typeof catalogAttrs.goodCommentsShare === 'number' ? catalogAttrs.goodCommentsShare : null;
+            return { average: null, sampleCount: comments, sourceLabel: 'official_catalog', goodRate };
+          })(),
+          actions: ['openExternal'],
+        };
+      };
+      if (!profile) {
+        return reply.send(envelope(request, buildMissingQuoteDetail('missing')));
       }
+
       if (new Date(profile.quoteExpiresAt).getTime() < Date.now()) {
-        throw new KttError('KTT_2101', '报价已过期，请刷新');
+        // 报价过期不再抛错：仍返回完整详情，价格区展示「报价已过期」。
+        return reply.send(envelope(request, buildMissingQuoteDetail('expired')));
       }
 
       const pick = <T extends { locale: string }>(items: T[]): T | undefined =>
@@ -322,6 +602,7 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
         items[0];
 
       const translation = pick(detail.translations);
+      const titleTranslation = detail.titleTranslations.find((item) => item.locale === query.locale);
       const goodsFen = detail.minPriceFen ?? 0;
 
       const skus = detail.skus.map((sku) => {
@@ -375,15 +656,18 @@ export async function registerShoppingRoutes(app: AppFastify, deps: ShoppingRout
       return reply.send(
         envelope(request, {
           productId: detail.productId,
+          sourceUrl: absoluteSourceUrl(detail.sourceUrl),
           originalTitle: detail.titleZh,
-          translatedTitle: translation?.translatedTitle ?? null,
-          translationStatus: translation?.translationStatus ?? 'fallback_zh',
+          translatedTitle: translation?.translatedTitle ?? titleTranslation?.title ?? null,
+          translationStatus:
+            translation?.translationStatus ?? (titleTranslation ? 'machine_draft' : 'fallback_zh'),
           media,
           quote: {
             goodsFen,
             freightFen: profile.freightFen,
-            serviceFeeFen: profile.serviceFeeFen,
-            totalFen: goodsFen + profile.freightFen + profile.serviceFeeFen,
+            // 服务费统一按商品价 10% 计算（不再读取后台固定值）。
+            serviceFeeFen: Math.round(goodsFen * SHOPPING_SERVICE_FEE_RATE),
+            totalFen: goodsFen + profile.freightFen + Math.round(goodsFen * SHOPPING_SERVICE_FEE_RATE),
             currency: 'CNY',
             generatedAt: (profile.quoteGeneratedAt ?? new Date()).toISOString(),
             expiresAt: new Date(profile.quoteExpiresAt).toISOString(),

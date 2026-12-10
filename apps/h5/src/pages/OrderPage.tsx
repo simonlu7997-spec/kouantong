@@ -20,13 +20,20 @@ interface ShoppingOrderDetail {
     orderId: string;
     orderNo: string;
     status: string;
+    goodsAmountFen: number;
     shippingAmountFen: number;
     serviceFeeFen: number;
     totalPayableFen: number;
     fulfillerMerchantId: string | null;
+    /** 提货码（8 位，服务端生成）。 */
+    pickupCode?: string | null;
+    /** 核销时间；null/缺省 = 未核销。 */
+    pickupRedeemedAt?: string | null;
   };
   quote: { title: string; itemPriceFen: number; estimatedShippingFen: number; serviceFeeFen: number } | null;
   dispatch: { status: string; assignedMerchantId: string | null } | null;
+  /** 代购服务商（按请求语言返回名称/地址）；未派单为 null。 */
+  fulfiller?: { merchantId: string; displayName: string; addressText: string | null } | null;
 }
 
 interface HotelReview {
@@ -79,8 +86,6 @@ const STATUS_KEY: Record<string, string> = {
   expired: 'order.statusExpired',
 };
 
-const CANCEL_REASONS = ['plan_changed', 'found_alternative', 'price', 'other'] as const;
-
 function yuan(fen: number): string {
   return '¥' + (fen / 100).toFixed(2);
 }
@@ -103,7 +108,8 @@ export function OrderPage() {
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [cancelReason, setCancelReason] = useState<string>('plan_changed');
+  // 取消原因不再让用户选，固定按 plan_changed 上报（接口仍要求 reasonCode）。
+  const [cancelReason] = useState<string>('plan_changed');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
   const [payNote, setPayNote] = useState<string | null>(null);
@@ -123,7 +129,9 @@ export function OrderPage() {
         setHotel(detail.order);
         setReview(detail.review);
       } else {
-        const detail = await apiFetch<ShoppingOrderDetail>('/shopping-orders/' + orderId);
+        const detail = await apiFetch<ShoppingOrderDetail>(
+          '/shopping-orders/' + orderId + '?locale=' + locale,
+        );
         setShopping(detail);
       }
     } catch {
@@ -192,6 +200,18 @@ export function OrderPage() {
     setCancelling(true);
     setActionError(null);
     try {
+      if (orderType === 'shopping') {
+        const result = await apiFetch<{ order: ShoppingOrderDetail['order'] }>(
+          '/shopping-orders/' + orderId + '/cancel',
+          {
+            method: 'POST',
+            headers: { 'Idempotency-Key': newIdempotencyKey() },
+            body: { reasonCode: cancelReason },
+          },
+        );
+        setShopping((current) => (current ? { ...current, order: result.order } : current));
+        return;
+      }
       const result = await apiFetch<{ order: HotelOrderDetail; refundStatus: string }>(
         '/hotel-orders/' + orderId + '/cancel',
         {
@@ -249,6 +269,8 @@ export function OrderPage() {
     orderType === 'hotel' &&
     hotel?.status === 'pending_payment' &&
     hotel.paymentMode !== 'pay_at_hotel';
+  /** 代购订单：未付款可取消（已支付需走退款流程）。 */
+  const canCancelShopping = orderType === 'shopping' && shopping?.order.status === 'pending_payment';
   const canCancelHotel =
     orderType === 'hotel' &&
     hotel !== null &&
@@ -291,6 +313,12 @@ export function OrderPage() {
               <span>{t('order.orderNo')}</span>
               <span className="strong-11">{summary.orderNo}</span>
             </div>
+            {orderType === 'shopping' && shopping?.order.pickupCode ? (
+              <div className="row-between" data-testid="order-pickup-code">
+                <span>{t('order.pickupCode')}</span>
+                <span className="strong-13">{shopping.order.pickupCode}</span>
+              </div>
+            ) : null}
             <div className="row-between">
               <span>{t('order.status')}</span>
               <span className="strong-11">{t(STATUS_KEY[summary.status] ?? 'order.status')}</span>
@@ -370,7 +398,10 @@ export function OrderPage() {
               <div className="strong-11">{t('order.goodsOverview')}</div>
               <div className="row-between">
                 <span>{shopping.quote.title}</span>
-                <span>{yuan(shopping.quote.itemPriceFen)}</span>
+              </div>
+              <div className="row-between">
+                <span>{t('order.goodsAmount')}</span>
+                <span data-testid="order-goods-amount">{yuan(shopping.order.goodsAmountFen)}</span>
               </div>
               <div className="row-between">
                 <span>{t('order.shipping')}</span>
@@ -379,6 +410,24 @@ export function OrderPage() {
               <div className="row-between">
                 <span>{t('order.serviceFee')}</span>
                 <span>{yuan(shopping.order.serviceFeeFen)}</span>
+              </div>
+              <div className="row-between" style={{ borderTop: '1px solid var(--line-brand)', paddingTop: 6 }}>
+                <span>{t('order.total')}</span>
+                <span className="price" data-testid="order-total">{yuan(shopping.order.totalPayableFen)}</span>
+              </div>
+            </div>
+          ) : null}
+
+          {orderType === 'shopping' && shopping?.fulfiller ? (
+            <div className="ktt-notice" style={{ display: 'block' }} data-testid="order-fulfiller">
+              <div className="strong-11">{t('order.fulfiller')}</div>
+              <div className="row-between">
+                <span>{t('order.fulfillerName')}</span>
+                <span className="strong-11">{shopping.fulfiller.displayName}</span>
+              </div>
+              <div className="row-between">
+                <span>{t('order.fulfillerAddress')}</span>
+                <span className="meta-11">{shopping.fulfiller.addressText ?? t('order.fulfillerAddressEmpty')}</span>
               </div>
             </div>
           ) : null}
@@ -448,20 +497,10 @@ export function OrderPage() {
             </div>
           ) : null}
 
-          {canCancelHotel ? (
-            <div className="bx-form" data-testid="order-cancel-box">
-              <label className="ktt-field">
-                <span>{t('order.cancelReason')}</span>
-                <select value={cancelReason} onChange={(event) => setCancelReason(event.target.value)}>
-                  {CANCEL_REASONS.map((reason) => (
-                    <option key={reason} value={reason}>{t('order.cancelReason.' + reason)}</option>
-                  ))}
-                </select>
-              </label>
-              {hotel && ['paid', 'merchant_confirmed'].includes(hotel.status) ? (
-                <p className="meta-9">{t('order.cancelRefundHint')}</p>
-              ) : null}
-            </div>
+          {hotel && ['paid', 'merchant_confirmed'].includes(hotel.status) ? (
+            <p className="meta-9" data-testid="order-cancel-hint">
+              {t('order.cancelRefundHint')}
+            </p>
           ) : null}
 
           <div className="bx-card-actions">
@@ -475,7 +514,7 @@ export function OrderPage() {
                 {paying ? t('order.paying') : t('order.pay')}
               </Button>
             ) : null}
-            {canCancelHotel ? (
+            {canCancelHotel || canCancelShopping ? (
               <Button size="sm" variant="ghost" disabled={cancelling} onClick={() => void cancel()} testId="order-cancel">
                 {cancelling ? t('order.cancelling') : t('order.cancel')}
               </Button>

@@ -68,6 +68,10 @@ export interface ProductDetailRecord {
   translations: ProductDetailTranslation[];
   skus: ProductSkuRecord[];
   attributes: ProductAttributeRecord[];
+  /** products.attributes 原始 JSON（图集、评价数、好评率、品牌等同步字段）。 */
+  catalogAttributes: Record<string, unknown>;
+  /** 商品级三语文案（product_translations）：标题翻译等。 */
+  titleTranslations: Array<{ locale: 'zh-CN' | 'ru-RU' | 'kk-KZ'; title: string; translationModel: string | null }>;
   disclosures: ProductDisclosureRecord[];
 }
 
@@ -381,6 +385,12 @@ export class KyselyProductDetailRepository {
       disclosureTextMap.set(row.disclosure_id, list);
     }
 
+    const titleTranslationRows = await this.db
+      .selectFrom('product_translations')
+      .select(['locale', 'title', 'translation_model'])
+      .where('product_id', '=', productId)
+      .execute();
+
     return {
       productId: product.id,
       sourcePlatform: product.source_platform,
@@ -395,6 +405,15 @@ export class KyselyProductDetailRepository {
         if (!Array.isArray(gallery)) return [];
         return gallery.filter((item): item is string => typeof item === 'string' && item.length > 0).slice(0, 8);
       })(),
+      catalogAttributes: (() => {
+        const raw = (product as Record<string, unknown>).attributes;
+        return raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      })(),
+      titleTranslations: titleTranslationRows.map((row) => ({
+        locale: row.locale,
+        title: row.title,
+        translationModel: row.translation_model ?? null,
+      })),
       sellerName: product.seller_name ?? null,
       minPriceFen: product.min_price_fen === null ? null : toFen(product.min_price_fen),
       maxPriceFen: product.max_price_fen === null ? null : toFen(product.max_price_fen),

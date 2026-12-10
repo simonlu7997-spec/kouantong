@@ -63,6 +63,8 @@ export const detailReviewSummarySchema = z.object({
   average: z.number().min(0).max(5).nullable(),
   sampleCount: z.number().int().min(0),
   sourceLabel: z.string().min(1),
+  /** 官方平台好评率（0–100）；无商家评价时为 null。 */
+  goodRate: z.number().min(0).max(100).nullable().default(null),
 });
 
 /** 单条司机评价。 */
@@ -279,6 +281,8 @@ export const productDisclosureSchema = z.object({
 /** 商品详情投影。 */
 export const productDetailSchema = z.object({
   productId: uuidSchema,
+  /** 官方商品页地址：用于详情页「去查看详情」。 */
+  sourceUrl: z.string().min(1).nullable().optional(),
   originalTitle: z.string().min(1),
   translatedTitle: z.string().min(1).nullable(),
   translationStatus: detailTranslationStatusSchema,

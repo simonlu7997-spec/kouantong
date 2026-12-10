@@ -298,6 +298,121 @@ PUB=$(curl -s https://bianxiaoer.net/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.js
 
 > 附：`/opt/kouantong` 是软链，读 release 文件请用 `/opt/releases/kouantong/<tag>/...`；
 > 写成 `/opt/releases/kouantong-<tag>`（少一级）时 grep 会静默返回空，很容易误判为「文件不存在」（实测踩过）。
+### 11.8 两个已实测事故（2026-12-10，必读）
+
+#### (1) Node 类型擦除不支持「需要转译」的 TS 语法
+
+生产用 Node 26 **直接跑 .ts（类型擦除，不做语法转译）**。下面这类语法本地 `tsc` 能过，生产启动即崩：
+
+```ts
+// ❌ 报 ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
+constructor(private readonly db: Kysely<Database>) {}
+export enum Foo { A = 'a' }
+namespace N { export const x = 1; }
+```
+
+正确写法：
+
+```ts
+private readonly db: Kysely<Database>;
+constructor(db: Kysely<Database>) {
+  this.db = db;
+}
+// enum 用常量对象替代
+const Foo = { a: 'a' } as const;
+```
+
+发布前自查（命中即改）：
+
+```bash
+grep -rn 'constructor(private\|constructor(public\|constructor(protected' packages apps --include='*.ts'
+grep -rn '^export enum \|^enum ' packages apps --include='*.ts'
+```
+
+> 教训：类型检查通过 ≠ 生产可运行。新增模块发布前，用**生产同版本 node** 直接 import 一次。
+
+#### (2) 迁移型发布失败回滚 → 迁移漂移导致旧版崩溃循环
+
+现象：新版健康检查失败 → 发布脚本自动回滚到旧 release → 旧 release 目录没有新迁移文件，但 DB 账本已有该记录 →
+`assertStartupPrerequisites` 判定「迁移漂移/缺失」→ 拒绝启动 → systemd 反复重启，`/health/ready` 返回 000，**线上中断**。
+
+处置（A 最快恢复，B 根治）：
+
+```bash
+# A. 把新迁移文件补进回滚目标
+OLD=$(readlink -f /opt/kouantong)
+sudo cp /opt/staging/kouantong-<tag>/packages/db/migrations/<file>.sql $OLD/packages/db/migrations/
+sudo chown ubuntu:ubuntu $OLD/packages/db/migrations/<file>.sql
+sudo chmod 644 $OLD/packages/db/migrations/<file>.sql   # 必须 ubuntu 可读
+sudo systemctl restart kouantong-api
+
+# B. 修好代码后基于新 release 重建 staging 再发一次
+```
+
+**权限坑**：`sudo cp` 默认生成 `root:root 600`，服务用户读不到，报错会变成
+`EACCES: permission denied, open '.../*.sql'`，症状仍显示「无法读取迁移账本/迁移缺失」，很容易误判为文件没复制成功。
+
+预防：
+
+1. 迁移型发布顺序固定为：备份 → 建 release（**不切链**）→ 在 release 目录跑迁移 → 切链 → 健康检查；
+2. 发布前用生产同版本 node import 新增模块（catch 类型擦除问题）；
+3. 回滚时同时把「新 release 比回滚目标多出的迁移文件」复制进回滚目标，并修正属主/权限。
+
+### 11.9 手工回填商品必须同时补 product_translations（2026-12-10 事故，必读）
+
+**现象**：商品详情页点「去代购」→ 前端提示「服务暂时不可用，请稍后重试或转人工客服」。
+接口真实返回：
+
+```
+POST /api/v1/shopping/requests/{id}/search → 422
+{"error":{"code":"KTT_2102","message":"无可用商品候选","details":{"mode":"keyword"}}}
+```
+
+**根因**：候选检索走 `product_translations`（按请求语言取标题）+ `products.status='active'`。
+批量回填如果只写 `products`（title_zh / attributes / image_url），**没有写 zh-CN 译文行**，
+关键词层与向量层都查不到候选，搜索必然 0 命中。
+
+实测缺口：
+
+```
+本地：活跃商品 809，有 zh-CN 译文行 53   → 搜索 0 候选
+生产：活跃商品 978，有 zh-CN 译文行 99   → 搜索 0 候选
+```
+
+**排查 SQL**
+
+```sql
+select count(*) as active,
+       count(*) filter (where exists (
+         select 1 from product_translations t
+         where t.product_id = p.id and t.locale = 'zh-CN'
+       )) as has_zh
+from products p
+where p.source_platform = 'jd' and p.status = 'active';
+```
+
+**修复**：为缺失的活跃商品补 zh-CN 译文行（title / keywords / content_hash）：
+
+```bash
+node logs/fix-missing-zh-translations.cjs      # 本地
+# 生产：把脚本里的 pg 与 .env 路径改成 /opt/kouantong，在服务器上执行
+```
+
+**验证（三步都要 200）**
+
+```bash
+POST /api/v1/sessions/anonymous   {"locale":"zh-CN","channel":"h5"}
+POST /api/v1/shopping/requests    {"locale":"zh-CN","originalText":"<商品词>"}   # Idempotency-Key ≥16 字符
+POST /api/v1/shopping/requests/{id}/search   {"refresh":false}   # 期望 quotes ≥ 1
+```
+
+**规范（防复发）**
+
+1. 任何**绕过 `CatalogSyncService`** 的批量写库（回填、修数据、迁移脚本），必须同时补
+   `product_translations`（至少 zh-CN；有译文再补 ru-RU / kk-KZ）；
+2. 回填后立刻跑上面的三步验证，不要只看 `products` 行数；
+3. 每日 03:00 的正常同步走完整链路，不受此影响 —— 只有手工回填会踩。
+
 ## 附：tunnel 单元在本机的决策（2026-10-10，Simon 选 B）
 
 - P2-10 交付的 infra/launchd/templates/com.kouantong.tunnel.plist.tmpl 与 scripts/run-tunnel.sh（token / dashboard 托管 ingress）**在本机不启用**。

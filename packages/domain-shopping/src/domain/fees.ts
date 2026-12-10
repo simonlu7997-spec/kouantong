@@ -4,6 +4,9 @@
  * 「向下取整到分并将尾差归主商家/履约方」：service_fee = platform_fee + fulfiller_fee 必须精确成立（DB CHECK）。
  */
 
+/** 代购服务费率：按商品价（不含运费）的 10% 收取。 */
+export const SHOPPING_SERVICE_FEE_RATE = 0.1;
+
 export interface QuoteFees {
   itemPriceFen: number;
   estimatedShippingFen: number;
@@ -12,13 +15,13 @@ export interface QuoteFees {
   totalFen: number;
 }
 
-/** 报价：服务费 = floor((货款 + 运费) * 费率)，总额 = 货款 + 运费 + 服务费。 */
+/** 报价：服务费 = floor(商品价 * 费率)（运费不计入服务费基数），总额 = 货款 + 运费 + 服务费。 */
 export function computeQuoteFees(input: {
   itemPriceFen: number;
   estimatedShippingFen: number;
   serviceFeeRate: number;
 }): QuoteFees {
-  const serviceFeeFen = Math.floor((input.itemPriceFen + input.estimatedShippingFen) * input.serviceFeeRate);
+  const serviceFeeFen = Math.floor(input.itemPriceFen * input.serviceFeeRate);
   return {
     itemPriceFen: input.itemPriceFen,
     estimatedShippingFen: input.estimatedShippingFen,

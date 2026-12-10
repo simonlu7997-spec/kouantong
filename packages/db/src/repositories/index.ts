@@ -28,6 +28,7 @@ export {
   KyselyProductTranslationRepository,
 } from './catalog.ts';
 export { KyselyCatalogSearchRepository } from './catalog-search.ts';
+export { KyselyJdUnionOrderRepository } from './jd-union-order.ts';
 export { KyselyAdminReadRepository } from './admin.ts';
 export {
   KyselyDispatchTaskRepository,

@@ -734,6 +734,8 @@ export const shoppingSearchDataSchema = z.object({
 export const shoppingSelectInputSchema = z.object({
   quoteId: uuidSchema,
   preferredFulfillerMerchantId: uuidSchema.optional(),
+  /** 购买数量（1–99，缺省 1）；金额按 商品价 × 数量 计算。 */
+  quantity: z.number().int().min(1).max(99).optional(),
 });
 
 export const dispatchTaskSchema = z.object({
@@ -787,6 +789,10 @@ export const shoppingOrderGetDataSchema = z.object({
   payment: paymentSummarySchema.optional(),
 });
 
+export const shoppingOrderCancelInputSchema = z.object({
+  reasonCode: z.string().min(1).max(64).optional(),
+});
+export const shoppingOrderCancelDataSchema = z.object({ order: shoppingOrderSchema });
 export const shoppingConfirmDeliveryInputSchema = z.object({ confirmation: z.literal(true) });
 export const shoppingConfirmDeliveryDataSchema = z.object({ order: shoppingOrderSchema });
 

@@ -61,6 +61,16 @@ export async function registerAdviceRoutes(app: AppFastify, deps: AdviceRouteDep
       preferenceTags: body.context?.preferenceTags ?? [],
     };
 
+    /**
+     * 商家名称/房源名/服务名按请求语言取译文，避免俄语/哈语建议卡出现中文。
+     */
+    const localizedMerchantTitle = async (merchantId: string, fallback: string): Promise<string> => {
+      const translations = await deps.repositories.merchants.listTranslationsFor([merchantId]);
+      const list = translations.get(merchantId) ?? [];
+      const picked = list.find((item) => item.locale === locale) ?? list.find((item) => item.locale === 'zh-CN');
+      return picked?.displayName ?? fallback;
+    };
+
     let pack: AdviceFactPack;
     try {
       if (body.target.type === 'merchant') {
@@ -69,10 +79,17 @@ export async function registerAdviceRoutes(app: AppFastify, deps: AdviceRouteDep
         const offerings = await deps.repositories.offerings.listByMerchant(body.target.id, { status: 'active' });
         pack = buildMerchantFactPack({
           merchantId: body.target.id,
-          title: merchant.displayName,
+          title: await localizedMerchantTitle(body.target.id, merchant.displayName),
           locale,
           audience,
-          offerings: offerings.map((item) => ({ offeringId: item.id, name: item.nameZh, priceFen: item.priceFen })),
+          offerings: offerings.map((item) => ({
+            offeringId: item.id,
+            name:
+              item.translations.find((entry) => entry.locale === locale)?.name ??
+              item.translations.find((entry) => entry.locale === 'zh-CN')?.name ??
+              item.nameZh,
+            priceFen: item.priceFen,
+          })),
           // 商户档案没有人均/营业态字段，这两项交由规则层按菜单与投影缺失处理。
           pricePerPersonFen: null,
           openState: 'unknown',
@@ -111,7 +128,7 @@ export async function registerAdviceRoutes(app: AppFastify, deps: AdviceRouteDep
         const rooms = await deps.stay.roomTypes.list({ merchantId: body.target.id, status: 'active' });
         pack = buildHotelFactPack({
           merchantId: body.target.id,
-          title: merchant.displayName,
+          title: await localizedMerchantTitle(body.target.id, merchant.displayName),
           locale,
           audience,
           roomTypes: rooms.map((room) => ({

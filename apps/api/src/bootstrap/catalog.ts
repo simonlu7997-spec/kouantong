@@ -17,6 +17,7 @@ import {
   CatalogSyncService,
   CatalogTranslationService,
   createCatalogTranslationHandler,
+  enqueueCatalogTranslation,
   systemClock,
   type MarketplacePort,
   type MarketplaceProduct,
@@ -33,6 +34,16 @@ import {
   type EmbeddingProviderMode,
   type MarketplaceProviderMode,
 } from '@ktt/adapters';
+import {
+  CATALOG_ADVICE_JOB_TYPE,
+  createCatalogAdviceHandler,
+  enqueueCatalogAdvice,
+} from '../services/catalog-advice.ts';
+import {
+  CATALOG_BIGFIELD_JOB_TYPE,
+  createCatalogBigfieldHandler,
+  enqueueCatalogBigfield,
+} from '../services/catalog-bigfield.ts';
 
 /** 官方网关默认地址（待甲方 App Key 类目权限确认后可按需覆盖）。 */
 export function defaultMarketplaceGateway(platform: SourcePlatform): string {
@@ -162,16 +173,53 @@ export function buildCatalogUseCases(input: BuildCatalogInput): CatalogUseCases 
     workerId: 'ktt-catalog-worker',
     handlers: {
       [CATALOG_TRANSLATE_JOB_TYPE]: createCatalogTranslationHandler(translationService),
+      // 离线建议：紧跟翻译链执行，按商品事实生成三语文案（agents/建议都走同一产物）。
+      [CATALOG_ADVICE_JOB_TYPE]: createCatalogAdviceHandler({
+        products: repositories.products,
+        env,
+      }),
+      // 大字段（图文详情/参数）：需要 JD 商转 itemId，批量 ≤10。
+      [CATALOG_BIGFIELD_JOB_TYPE]: createCatalogBigfieldHandler({
+        products: repositories.products,
+        credentials:
+          env.MARKETPLACE_JD_PROVIDER === 'real' && env.MARKETPLACE_JD_APP_KEY && env.MARKETPLACE_JD_APP_SECRET
+            ? {
+                gatewayUrl: 'https://api.jd.com/routerjson',
+                appKey: env.MARKETPLACE_JD_APP_KEY,
+                appSecret: env.MARKETPLACE_JD_APP_SECRET,
+              }
+            : null,
+      }),
       // 商品同步：后台「商品同步」按钮入队后由此执行（此前只入队无执行器，任务永远停在 queued）。
       [CATALOG_SYNC_JOB_TYPE]: async (payload: unknown): Promise<void> => {
         const data = (payload ?? {}) as { source?: SourcePlatform; scope?: string; mode?: 'incremental' | 'full'; limit?: number };
         if (!data.source) throw new KttError('KTT_1000', '同步任务缺少 source');
         const service = buildSyncServiceFor(data.source);
-        await service.sync({
+        const summary = await service.sync({
           scope: data.scope ?? 'default',
           mode: data.mode ?? 'incremental',
           ...(data.limit ? { limit: data.limit } : {}),
         });
+        // 同步完成后只对本次变化的商品入队翻译：
+        // 未变化的标题/描述会由 content_hash 去重跳过，不会重复调用模型。
+        if (summary.changedProductIds.length > 0) {
+          await enqueueCatalogTranslation(repositories.jobs, {
+            productIds: summary.changedProductIds,
+            locales: ['ru-RU', 'kk-KZ'],
+          });
+          // 翻译之后紧接着生成离线建议：按 20 个一批入队，避免单任务超时。
+          const adviceChunkSize = 20;
+          for (let offset = 0; offset < summary.changedProductIds.length; offset += adviceChunkSize) {
+            const chunk = summary.changedProductIds.slice(offset, offset + adviceChunkSize);
+            await enqueueCatalogAdvice(repositories.jobs, { productIds: chunk, limit: adviceChunkSize });
+          }
+          // 建议之后再拉大字段（图文详情 + 参数），单批 10 个。
+          const bigfieldChunkSize = 10;
+          for (let offset = 0; offset < summary.changedProductIds.length; offset += bigfieldChunkSize) {
+            const chunk = summary.changedProductIds.slice(offset, offset + bigfieldChunkSize);
+            await enqueueCatalogBigfield(repositories.jobs, { productIds: chunk, limit: bigfieldChunkSize });
+          }
+        }
       },
       // 向量重建：管理端 reindex 入队后由此执行。
       [CATALOG_REINDEX_JOB_TYPE]: async (payload: unknown): Promise<void> => {

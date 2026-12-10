@@ -165,10 +165,10 @@ describe('migration 与 ARCH_SPEC §6.2 的一致性', () => {
     // 集合相等：既不允许「迁移建了但规约没登记」，也不允许「规约登记了但无人创建」。
     expect([...created].sort()).toEqual([...inventory].sort());
 
-    // schema_migrations 不属于任何迁移文件，必须由迁移器程序化创建；78 + 1 = 79 才与 §7.10 一致。
+    // schema_migrations 不属于任何迁移文件，必须由迁移器程序化创建；79 + 1 = 80 才与 §7.10 一致。
     const migratorSource = await readFile(MIGRATOR_SRC, 'utf8');
     expect(migratorSource).toContain('CREATE TABLE IF NOT EXISTS schema_migrations');
-    expect(inventory.length).toBe(78);
+    expect(inventory.length).toBe(79);
     expect(created.has('schema_migrations')).toBe(false);
   });
 

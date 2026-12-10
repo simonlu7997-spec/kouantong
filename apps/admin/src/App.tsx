@@ -8,6 +8,7 @@ import { MerchantsPage } from './pages/MerchantsPage.tsx';
 import { MerchantReviewPage } from './pages/MerchantReviewPage.tsx';
 import { PromotionsPage } from './pages/PromotionsPage.tsx';
 import { OrdersPage } from './pages/OrdersPage.tsx';
+import { JdUnionReconciliationPage } from './pages/JdUnionReconciliationPage.tsx';
 import { DispatchPage } from './pages/DispatchPage.tsx';
 import { ProductsPage } from './pages/ProductsPage.tsx';
 import { ConversationsPage } from './pages/ConversationsPage.tsx';
@@ -84,6 +85,14 @@ export function App() {
           element={
             <RequirePermission permission="admin.order.read">
               <OrdersPage />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="/jd-union"
+          element={
+            <RequirePermission permission="admin.order.read">
+              <JdUnionReconciliationPage />
             </RequirePermission>
           }
         />

@@ -12,6 +12,14 @@ interface DispatchRow {
   status: string;
   dueAt: string | null;
   createdAt: string;
+  /** 商品联盟推广链接：代购商按此链接下单才可能返点。 */
+  sourceUrl?: string | null;
+  /** 是否已标记「按链接下单」（返点对账用）。 */
+  sourceLinkUsed?: boolean;
+  /** 提货码（8 位）。 */
+  pickupCode?: string | null;
+  /** 核销时间；null = 未核销。 */
+  pickupRedeemedAt?: string | null;
 }
 
 interface DispatchListData {
@@ -38,9 +46,82 @@ export function MerchantDispatchPage() {
     reload();
   };
 
+  const copyLink = async (url: string): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(url);
+      message.success('链接已复制');
+    } catch {
+      message.warning('复制失败，请长按手动复制');
+    }
+  };
+
+  const redeemPickup = async (row: DispatchRow): Promise<void> => {
+    await apiFetch('/merchant/shopping-orders/' + row.shoppingOrderId + '/redeem-pickup', {
+      method: 'POST',
+    });
+    message.success('提货码已核销');
+    reload();
+  };
+
+  const toggleLinkUsed = async (row: DispatchRow, used: boolean): Promise<void> => {
+    await apiFetch('/merchant/shopping-orders/' + row.shoppingOrderId + '/source-link-used', {
+      method: 'PATCH',
+      body: { used },
+    });
+    message.success(used ? '已标记为按链接下单' : '已取消标记');
+    reload();
+  };
+
   const columns: TableColumnsType<DispatchRow> = [
     { title: '派单 ID', dataIndex: 'dispatchTaskId', ellipsis: true },
     { title: '代搜订单', dataIndex: 'shoppingOrderId', ellipsis: true },
+    {
+      title: '代购链接',
+      width: 200,
+      render: (_value, row) =>
+        row.sourceUrl ? (
+          <Space direction="vertical" size={4}>
+            <Typography.Link href={row.sourceUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
+              打开联盟链接
+            </Typography.Link>
+            <Space size={4}>
+              <Button size="small" onClick={() => void copyLink(row.sourceUrl as string)}>
+                复制
+              </Button>
+              <Button
+                size="small"
+                type={row.sourceLinkUsed ? 'primary' : 'default'}
+                onClick={() => void toggleLinkUsed(row, !row.sourceLinkUsed)}
+              >
+                {row.sourceLinkUsed ? '已按链接下单' : '标记按链接下单'}
+              </Button>
+            </Space>
+          </Space>
+        ) : (
+          <Typography.Text type="secondary">—</Typography.Text>
+        ),
+    },
+    {
+      title: '提货码',
+      width: 160,
+      render: (_value, row) =>
+        row.pickupCode ? (
+          <Space direction="vertical" size={2}>
+            <Typography.Text strong copyable>
+              {row.pickupCode}
+            </Typography.Text>
+            {row.pickupRedeemedAt ? (
+              <Tag color="green">已核销</Tag>
+            ) : (
+              <Button size="small" onClick={() => void redeemPickup(row)}>
+                核销
+              </Button>
+            )}
+          </Space>
+        ) : (
+          <Typography.Text type="secondary">—</Typography.Text>
+        ),
+    },
     { title: '状态', dataIndex: 'status', width: 120, render: (value: string) => <Tag>{statusLabel(DISPATCH_STATUS_LABEL, value)}</Tag> },
     { title: '截止', dataIndex: 'dueAt', width: 180, render: (value: string | null) => formatDateTime(value) },
     {

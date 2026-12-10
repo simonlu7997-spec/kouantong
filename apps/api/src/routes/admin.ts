@@ -15,6 +15,7 @@ import { idempotencyKeyOf, requirePermission } from '../plugins/guards.ts';
 import { runIdempotent, sendIdempotentOutcome } from '../plugins/idempotency.ts';
 import type { AppFastify } from '../bootstrap/types.ts';
 import type { CatalogUseCases } from '../bootstrap/catalog.ts';
+import { RealJdUnionOrderProvider } from '@ktt/adapters';
 import { dispatchTaskViewFrom, hotelOrderViewFrom, merchantCardFrom } from './projection.ts';
 
 export interface AdminRouteDeps {
@@ -27,6 +28,11 @@ export interface AdminRouteDeps {
   shopping: ShoppingUseCases;
   catalog: Pick<CatalogUseCases, 'assertSyncJobAllowed'>;
   repositories: Repositories;
+  /**
+   * 京东联盟订单行同步（返点对账）。
+   * 未配置 App Key/Secret 时为 null：端点显式 400，绝不伪造「已接通」。
+   */
+  jdUnion: { gatewayUrl: string; appKey: string; appSecret: string } | null;
 }
 
 const merchantPathParams = z.object({ id: z.string().uuid() });
@@ -76,6 +82,133 @@ function promotionViewFrom(c: PromotionCampaignLike) {
 const analyticsCache = new Map<string, { at: number; value: Awaited<ReturnType<Repositories['adminRead']['analyticsOverview']>> }>();
 
 export async function registerAdminRoutes(app: AppFastify, deps: AdminRouteDeps): Promise<void> {
+  /**
+   * 京东联盟订单行（返点对账）。
+   * 官方单次查询窗口 ≤ 1 小时，同步时按 55 分钟切窗，避免边界溢出被拒（453）。
+   */
+  const jdUnionOrderProvider = deps.jdUnion
+    ? new RealJdUnionOrderProvider({
+        gatewayUrl: deps.jdUnion.gatewayUrl,
+        appKey: deps.jdUnion.appKey,
+        appSecret: deps.jdUnion.appSecret,
+      })
+    : null;
+
+  app.post(
+    '/admin/jd-union/orders/sync',
+    {
+      schema: {
+        body: z.object({ minutes: z.number().int().min(1).max(60).optional() }).optional(),
+      },
+    },
+    async (request, reply) => {
+      requirePermission(request, 'admin.order.override');
+      if (!jdUnionOrderProvider) {
+        throw new KttError('KTT_1001', '京东联盟 App Key/Secret 未配置');
+      }
+      const body = (request.body ?? {}) as { minutes?: number };
+      const minutes = body.minutes ?? 60;
+      const end = new Date();
+      const start = new Date(end.getTime() - minutes * 60 * 1000);
+
+      const windows: Array<{ from: Date; to: Date }> = [];
+      let cursor = start.getTime();
+      const stepMs = 55 * 60 * 1000;
+      while (cursor < end.getTime()) {
+        const to = Math.min(cursor + stepMs, end.getTime());
+        windows.push({ from: new Date(cursor), to: new Date(to) });
+        cursor = to;
+      }
+
+      let fetched = 0;
+      let upserted = 0;
+      const pageSize = 20;
+      for (const window of windows) {
+        let pageIndex = 1;
+        for (;;) {
+          const result = await jdUnionOrderProvider.fetchRows({
+            startTime: window.from,
+            endTime: window.to,
+            pageIndex,
+            pageSize,
+          });
+          fetched += result.rows.length;
+          if (result.rows.length > 0) {
+            upserted += await deps.repositories.jdUnionOrders.upsertMany(result.rows);
+          }
+          if (result.rows.length < pageSize || pageIndex >= 50) break;
+          pageIndex += 1;
+        }
+      }
+
+      return reply.send(
+        envelope(request, {
+          minutes,
+          windows: windows.length,
+          fetched,
+          upserted,
+          from: start.toISOString(),
+          to: end.toISOString(),
+        }),
+      );
+    },
+  );
+
+  app.get(
+    '/admin/jd-union/orders',
+    {
+      schema: {
+        querystring: z.object({
+          from: z.string().optional(),
+          to: z.string().optional(),
+          page: z.coerce.number().int().min(1).optional(),
+          pageSize: z.coerce.number().int().min(1).max(100).optional(),
+        }),
+      },
+    },
+    async (request, reply) => {
+      requirePermission(request, 'admin.order.read');
+      const query = request.query as { from?: string; to?: string; page?: number; pageSize?: number };
+      const page = query.page ?? 1;
+      const pageSize = query.pageSize ?? 20;
+      const from = query.from ? new Date(query.from) : undefined;
+      const to = query.to ? new Date(query.to) : undefined;
+      const [page1, summary] = await Promise.all([
+        deps.repositories.jdUnionOrders.list({
+          ...(from ? { from } : {}),
+          ...(to ? { to } : {}),
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
+        }),
+        deps.repositories.jdUnionOrders.summary({
+          ...(from ? { from } : {}),
+          ...(to ? { to } : {}),
+        }),
+      ]);
+      return reply.send(
+        envelope(request, {
+          items: page1.items.map((item) => ({
+            orderId: item.orderId,
+            skuId: item.skuId,
+            skuName: item.skuName,
+            skuNum: item.skuNum,
+            validCode: item.validCode,
+            orderTime: item.orderTime ? item.orderTime.toISOString() : null,
+            finishTime: item.finishTime ? item.finishTime.toISOString() : null,
+            commissionRate: item.commissionRate,
+            estimateFeeFen: item.estimateFeeFen,
+            actualFeeFen: item.actualFeeFen,
+            syncedAt: item.syncedAt.toISOString(),
+          })),
+          total: page1.total,
+          page,
+          pageSize,
+          summary,
+        }),
+      );
+    },
+  );
+
   app.get('/admin/merchants', { schema: { querystring: adminApi.adminMerchantListQuerySchema } }, async (request, reply) => {
     requirePermission(request, 'admin.merchant.read');
     const query = request.query as z.infer<typeof adminApi.adminMerchantListQuerySchema>;

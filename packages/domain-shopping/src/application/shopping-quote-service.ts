@@ -6,7 +6,7 @@
  * 无候选时返回 KTT_2102；向量不可用时按关键词降级（searchMode=keyword），不报错。
  */
 import { KttError } from '@ktt/contracts';
-import { computeQuoteFees } from '../domain/fees.ts';
+import { computeQuoteFees, SHOPPING_SERVICE_FEE_RATE } from '../domain/fees.ts';
 import type {
   CatalogSearchPort,
   ClockPort,
@@ -63,7 +63,7 @@ export interface SearchQuotesResult {
   reused: boolean;
 }
 
-export const DEFAULT_SERVICE_FEE_RATE = 0.05;
+export const DEFAULT_SERVICE_FEE_RATE = SHOPPING_SERVICE_FEE_RATE;
 export const DEFAULT_QUOTE_TTL_MINUTES = 30;
 export const DEFAULT_REUSE_WINDOW_MS = 60_000;
 // 重构 v2 §7：候选上限统一收紧为 3（三选一），与契约 shoppingSearchDataSchema.max(3) 一致。

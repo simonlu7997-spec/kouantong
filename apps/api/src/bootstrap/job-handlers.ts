@@ -14,8 +14,10 @@ import {
   type JobHandler,
   type JobScheduleEntry,
 } from '@ktt/jobs';
+import { CATALOG_SYNC_JOB_TYPE } from '@ktt/domain-catalog';
 import { OUTBOX_DISPATCH_JOB_TYPE } from './payment.ts';
 import { MERCHANT_SEARCH_ROLLOUT_JOB_TYPE } from '../services/merchant-search-rollout.ts';
+import { JD_UNION_ORDER_SYNC_HOUR, JD_UNION_ORDER_SYNC_JOB_TYPE } from '../services/jd-union-order-sync.ts';
 
 /** 形如 JobWorker 的 handler 持有者（各领域用例暴露 worker 句柄）。 */
 export interface JobHandlerSource {
@@ -43,6 +45,8 @@ export interface JobHandlerSources {
    * 记忆阶段 3 handler（任务 30）：开关关闭时为空对象，不注册任何摘要作业。
    */
   memory?: Record<string, JobHandler>;
+  /** 京东联盟订单行每日补拉（返点对账）；未配置凭据时不注册。 */
+  jdUnionOrderSync?: JobHandler;
 }
 
 /** 合并全部领域 handler 为单一批量消费集合。 */
@@ -60,15 +64,28 @@ export function collectJobHandlers(sources: JobHandlerSources): Record<string, J
       ? { [MERCHANT_SEARCH_ROLLOUT_JOB_TYPE]: sources.merchantSearchRollout }
       : {}),
     ...(sources.memory ?? {}),
+    ...(sources.jdUnionOrderSync ? { [JD_UNION_ORDER_SYNC_JOB_TYPE]: sources.jdUnionOrderSync } : {}),
   };
 }
 
 /** 周期入队任务表（仅第一个消费循环执行入队，避免重复入队）。 */
 export function buildWorkerSchedules(
   env: Env,
-  options: { audioCleanupJobType: string },
+  options: { audioCleanupJobType: string; jdUnionOrderSyncEnabled?: boolean },
 ): JobScheduleEntry[] {
   return [
+    ...(options.jdUnionOrderSyncEnabled
+      ? [
+          {
+            // 京东联盟订单行每日补拉：每天 04:00（服务器本地时间）按 55 分钟切窗补拉最近 24 小时。
+            jobType: JD_UNION_ORDER_SYNC_JOB_TYPE,
+            dedupeKey: 'jd-union-order-sync',
+            payload: {},
+            everyMs: 24 * 60 * 60 * 1000,
+            dailyAtHour: JD_UNION_ORDER_SYNC_HOUR,
+          },
+        ]
+      : []),
     {
       // 按音频存储实例隔离（审查 P1-6 延伸）：使用 communication bootstrap 提供的实例作用域 job_type。
       jobType: options.audioCleanupJobType,
@@ -130,6 +147,23 @@ export function buildWorkerSchedules(
             dedupeKey: 'memory-retention',
             payload: {},
             everyMs: env.MEMORY_RETENTION_INTERVAL_MINUTES * 60 * 1000,
+          },
+        ]
+      : []),
+    // 每天定点增量同步京东商品；同步完成后由 handler 只把变化的商品入队翻译。
+    ...(env.CATALOG_SYNC_AUTO_ENABLED
+      ? [
+          {
+            jobType: CATALOG_SYNC_JOB_TYPE,
+            dedupeKey: 'catalog-sync-jd-daily',
+            payload: {
+              source: 'jd',
+              scope: 'default',
+              mode: 'incremental',
+              limit: env.CATALOG_SYNC_DAILY_LIMIT,
+            },
+            everyMs: 24 * 60 * 60 * 1000,
+            dailyAtHour: env.CATALOG_SYNC_DAILY_HOUR,
           },
         ]
       : []),

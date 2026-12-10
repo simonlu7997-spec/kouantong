@@ -16,6 +16,7 @@ import { Icon } from '../components/Icon.tsx';
 import { AppShell } from '../components/AppShell.tsx';
 import { EmptyState } from '../components/EmptyState.tsx';
 import { shortAddress } from '../lib/short-address.ts';
+import { loadStayFoodFilters, saveStayFoodFilters } from '../lib/stay-session.ts';
 import { SkeletonList } from '../components/Skeleton.tsx';
 import { OrderStatusCard } from '../components/OrderStatusCard.tsx';
 import { PromotionCard, type PromotionCardData } from '../components/PromotionCard.tsx';
@@ -219,6 +220,8 @@ export function StayPage() {
       setRestaurants(restaurantPage.items.slice(0, 3));
       setLeisureItems(leisurePage.items.slice(0, 3));
       setFoodAd(promos.items[0] ? { ...promos.items[0], placement: 'STAY_LIST_SLOT_3' } : null);
+      // 记住本次筛选条件：点进商家详情再返回时按同一条件重查，别退回默认列表。
+      saveStayFoodFilters({ query: keyword, openNow: foodOpenNow, halal: foodHalal, parking: foodParking });
     } catch {
       setError(t('chat.errorGeneric'));
     } finally {
@@ -231,10 +234,20 @@ export function StayPage() {
     if (segment === 'food' && restaurants !== null) void loadFood(foodQuery);
   }, [foodOpenNow, foodHalal, foodParking]);
 
-  // 直接以 /stay?segment=food 进入（或刷新）时，也要主动加载一次餐饮休闲数据，
-  // 否则只有点分段切换才会触发 loadFood，首屏会一直空着。
+  // 直接以 /stay?segment=food 进入、刷新或从商家详情返回时加载餐饮休闲数据。
+  // 有上次的筛选记忆就按原条件重查（结果保持新鲜），没有才用默认条件。
   useEffect(() => {
-    if (segment === 'food' && restaurants === null) void loadFood(foodQuery);
+    if (segment !== 'food' || restaurants !== null) return;
+    const stored = loadStayFoodFilters();
+    if (stored) {
+      setFoodQuery(stored.query);
+      setFoodOpenNow(stored.openNow);
+      setFoodHalal(stored.halal);
+      setFoodParking(stored.parking);
+      void loadFood(stored.query);
+      return;
+    }
+    void loadFood(foodQuery);
   }, [segment]);
 
   const switchSegment = (next: 'stay' | 'food') => {

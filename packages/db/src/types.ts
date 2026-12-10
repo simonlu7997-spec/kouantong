@@ -673,11 +673,36 @@ export interface ShoppingOrdersTable {
   fulfiller_fee_fen: ColumnType<string, string | number, string | number>;
   total_payable_fen: ColumnType<string, string | number, string | number>;
   payment_mode: PaymentMode;
+  source_url: string | null;
+  source_link_used: Generated<boolean>;
+  pickup_code: string | null;
+  pickup_redeemed_at: NullableTimestamp;
+  pickup_redeemed_by: string | null;
   external_purchase_no: string | null;
   status: ShoppingOrderStatus;
   version: Generated<number>;
   created_at: Generated<Date>;
   updated_at: Generated<Date>;
+}
+export interface JdUnionOrderRowsTable {
+  id: Generated<string>;
+  order_id: string;
+  sku_id: string;
+  sku_name: string | null;
+  sku_num: ColumnType<number, number | string | undefined, number | string>;
+  valid_code: number | null;
+  order_time: NullableTimestamp;
+  finish_time: NullableTimestamp;
+  pay_month: string | null;
+  commission_rate: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  estimate_cos_price_fen: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  estimate_fee_fen: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  actual_cos_price_fen: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  actual_fee_fen: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+  raw: ColumnType<unknown, unknown | undefined, unknown>;
+  synced_at: Generated<Date>;
+  created_at: Generated<Date>;
+  updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
 }
 export interface DispatchTasksTable {
   id: Generated<string>;
@@ -1078,6 +1103,7 @@ export interface Database {
   analytics_events: AnalyticsEventsTable;
   analytics_daily_metrics: AnalyticsDailyMetricsTable;
   marketplace_sync_cursors: MarketplaceSyncCursorsTable;
+  jd_union_order_rows: JdUnionOrderRowsTable;
   idempotency_keys: IdempotencyKeysTable;
   outbox_events: OutboxEventsTable;
   job_queue: JobQueueTable;
@@ -1128,6 +1154,7 @@ export const DOMAIN_TABLES = [
   'analytics_events',
   'analytics_daily_metrics',
   'marketplace_sync_cursors',
+  'jd_union_order_rows',
   'idempotency_keys',
   'outbox_events',
   'job_queue',

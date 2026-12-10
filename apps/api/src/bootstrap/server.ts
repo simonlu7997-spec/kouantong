@@ -63,6 +63,7 @@ import { buildMemoryJobUseCases } from './memory-jobs.ts';
 import { createRideExpiryHandler } from '@ktt/jobs';
 import { registerRawBodyParsers } from '../routes/webhooks.ts';
 import { buildWorkerSchedules, collectJobHandlers } from './job-handlers.ts';
+import { createJdUnionOrderSyncHandler } from '../services/jd-union-order-sync.ts';
 
 export interface ServerDeps {
   env: Env;
@@ -298,6 +299,31 @@ export async function buildServer(deps: ServerDeps): Promise<AppFastify> {
         }
       : undefined;
 
+  /**
+   * 京东联盟订单行同步凭据：只有 JD provider=real 且 Key/Secret 都存在时才启用；
+   * 否则后台「返点对账」端点显式报错、每日任务不注册，不伪造已接通。
+   */
+  const jdUnionCredentials =
+    deps.env.MARKETPLACE_JD_PROVIDER === 'real' &&
+    deps.env.MARKETPLACE_JD_APP_KEY &&
+    deps.env.MARKETPLACE_JD_APP_SECRET
+      ? {
+          gatewayUrl: 'https://api.jd.com/routerjson',
+          appKey: deps.env.MARKETPLACE_JD_APP_KEY,
+          appSecret: deps.env.MARKETPLACE_JD_APP_SECRET,
+        }
+      : null;
+  const jdUnionOrderSync = jdUnionCredentials
+    ? createJdUnionOrderSyncHandler({
+        repository: repositories.jdUnionOrders,
+        credentials: jdUnionCredentials,
+        logger: {
+          info: (obj: unknown, msg?: string) => app.log.info(obj, msg),
+          error: (obj: unknown, msg?: string) => app.log.error(obj, msg),
+        },
+      })
+    : undefined;
+
   const handlers: Record<string, JobHandler> = collectJobHandlers({
     stay,
     payment,
@@ -309,6 +335,7 @@ export async function buildServer(deps: ServerDeps): Promise<AppFastify> {
     detailLeadRetention,
     ...(merchantSearchRollout ? { merchantSearchRollout } : {}),
     memory: memoryJobs.handlers,
+    ...(jdUnionOrderSync ? { jdUnionOrderSync } : {}),
   });
   const worker = new JobWorker({
     queue: repositories.jobs,
@@ -325,7 +352,10 @@ export async function buildServer(deps: ServerDeps): Promise<AppFastify> {
     batchSize: deps.env.WORKER_BATCH_SIZE,
     concurrency: deps.env.WORKER_CONCURRENCY,
     maxBackoffMs: deps.env.WORKER_MAX_BACKOFF_MS,
-    schedules: buildWorkerSchedules(deps.env, { audioCleanupJobType: communication.audioCleanup.jobType }),
+    schedules: buildWorkerSchedules(deps.env, {
+      audioCleanupJobType: communication.audioCleanup.jobType,
+      jdUnionOrderSyncEnabled: Boolean(jdUnionOrderSync),
+    }),
     onError: (error) => app.log.error({ err: error }, '后台任务消费者领取/执行失败（退避重试）'),
     onTick: (summary) => {
       if (summary.claimed > 0) app.log.info({ ...summary }, '后台任务消费者完成一轮处理');
@@ -425,14 +455,24 @@ export async function buildServer(deps: ServerDeps): Promise<AppFastify> {
       memory,
     },
     merchant: { merchant, idempotency, repositories },
-    admin: { merchant, promotion, idempotency, stay, shopping, catalog, repositories, translator: catalog.translator },
+    admin: {
+      merchant,
+      promotion,
+      idempotency,
+      stay,
+      shopping,
+      catalog,
+      repositories,
+      translator: catalog.translator,
+      jdUnion: jdUnionCredentials,
+    },
     publicCatalog: { merchant, promotion, stay, repositories },
     hotels: { merchant, stay, repositories },
     merchantHotel: { stay, idempotency, repositories },
     merchantHotelOrders: { stay, idempotency },
     hotelOrders: { stay, idempotency, payment, merchants: repositories.merchants },
     shopping: { shopping, idempotency, payment, repositories, fieldEncryptionKey: fieldEncryptionKeyOf(deps.env) },
-    merchantShopping: { shopping, lead, idempotency },
+    merchantShopping: { shopping, lead, idempotency, repositories },
     leads: { lead, idempotency, repositories, fieldEncryptionKey: fieldEncryptionKeyOf(deps.env) },
     analytics: { analytics },
     conversation: { conversation, communication, repositories, idempotency },

@@ -179,12 +179,27 @@ export async function registerHomeRoutes(app: AppFastify, deps: HomeRouteDeps): 
       .slice(0, 8);
 
     const cards = await repos.merchants.homeCardsFor(candidates.map((item) => item.merchant.id));
+    // 商家名称按请求语言取译文，避免俄语/哈语首页显示中文店名。
+    const nearbyTranslations = await repos.merchants.listTranslationsFor(
+      candidates.map((item) => item.merchant.id),
+    );
+    const priceSummaryLabel = (fen: number): string => {
+      const yuanText = String(Math.round(fen / 100));
+      if (query.locale === 'ru-RU') return 'В среднем ¥' + yuanText;
+      if (query.locale === 'kk-KZ') return 'Орташа ¥' + yuanText;
+      return '人均 ¥' + yuanText;
+    };
     const nearbyItems = candidates.map(({ merchant: m, categoryCode, distanceMeters }) => {
       const card = cards.get(m.id);
+      const translations = nearbyTranslations.get(m.id) ?? [];
+      const localized =
+        translations.find((item) => item.locale === query.locale) ??
+        translations.find((item) => item.locale === 'zh-CN') ??
+        null;
       return {
         merchantId: m.id,
         categoryCode,
-        displayName: m.displayName,
+        displayName: localized?.displayName ?? m.displayName,
         ...(card?.coverImageUrl ? { imageUrl: card.coverImageUrl } : {}),
         ...(distanceMeters === null ? {} : { distanceMeters }),
         distanceBasis: (distanceMeters === null ? 'unknown' : hasUserLocation ? 'user' : 'port') as
@@ -194,7 +209,7 @@ export async function registerHomeRoutes(app: AppFastify, deps: HomeRouteDeps): 
         // avgPriceFen 在领域类型里是可选的；null 与 undefined 都要跳过，不能直接参与运算。
         ...(m.avgPriceFen === null || m.avgPriceFen === undefined
           ? {}
-          : { priceSummary: '人均 ¥' + Math.round(m.avgPriceFen / 100) }),
+          : { priceSummary: priceSummaryLabel(m.avgPriceFen) }),
         ...(card && card.ratingAvg !== null ? { rating: Number(card.ratingAvg.toFixed(1)) } : {}),
         target: { screen: 'stay' as const, query: { merchantId: m.id } },
       };

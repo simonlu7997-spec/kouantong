@@ -1248,7 +1248,7 @@ COMMIT;
 
 #### 6.2.1 业务表清单（机器可读）
 
-迁移建表共 **78** 张；另有 1 张 `schema_migrations` 由迁移器代码创建（`packages/db/src/migrator.ts`），合计 **79** 张，与 §7.10 的「表 79」一致。
+迁移建表共 **79** 张；另有 1 张 `schema_migrations` 由迁移器代码创建（`packages/db/src/migrator.ts`），合计 **80** 张，与 §7.10 的「表 80」一致。
 
 以下清单是唯一事实来源：`packages/db/tests/migrator.test.ts` 会把迁移实际建的表与本清单逐项比对。新增或删除表必须同时改这里，否则测试失败。
 
@@ -1274,6 +1274,7 @@ hotel_room_type_translations
 hotel_room_types
 idempotency_keys
 intent_events
+jd_union_order_rows
 job_queue
 leads
 marketplace_sync_cursors
@@ -1968,7 +1969,7 @@ pnpm test:e2e --project=h5
 4. `GET /driver/rides` 响应**不含**乘客手机号；仅在 `POST /driver/rides/:id/contact` 响应中出现一次，且写入 `ride_contact_events`。
 5. 司机开启临时共享后，仅该单乘客能读到位置；超过 30 分钟或单关闭后读取返回空。
 6. 投诉：乘客与司机均可提交，后台可流转状态并留痕处理人。
-7. 全流程无派单、无报价、无车费经手；端点总数 103、表 79，与 registry 一致。
+7. 全流程无派单、无报价、无车费经手；端点总数 104、表 80，与 registry 一致。
 8. 三语（zh-CN/ru-RU/kk-KZ）需求单与叫车界面文案齐备。
 
 ### 10.5 资金、库存与幂等验收
@@ -2093,5 +2094,7 @@ launchctl print gui/$(id -u)/com.kouantong.worker
 | 2026-10-18 | 1.0.27 | 乘客一键重新发布：新增 `ride_requests.excluded_vehicle_ids uuid[]`，重新发布时终止旧单并累计排除已联系过的司机；司机列表按排除名单过滤；新增端点 `POST /rides/{id}/repost`（81 → 82）；表数仍 43 | 所有者批准，架构已复审，可实施 |
 | 2026-10-18 | 1.0.28 | 司机端「导航去接乘客」使用上车点坐标（原目的地导航保留为次按钮）；乘客端在 contacted 期间每 10 秒读取司机临时位置，地图同时标出上车点与司机；乘客视图与司机列表新增 origin_lat/lng 只读字段；不新增表/端点 | 所有者批准，架构已复审，可实施 |
 | 2026-11-17 | 1.0.31 | 餐饮/休闲详情页：merchants 增加 `contact_phone_public`（对外营业电话，明文可空；与下单联系人密文 `contact_phone_ciphertext` 区分）。新增迁移 202611172000，不改表数量 | 所有者批准（方案 Q1 选“展示”），架构待 Codex 复核 |
+| 2026-12-10 | 1.0.32 | 京东联盟返点对账：新增业务表 `jd_union_order_rows`（订单行明细，唯一键 `(order_id, sku_id)`，金额以「分」存储），配套后台同步/查询端点与「京东返点对账」页；官方单次查询窗口 ≤1 小时，定时任务每日 04:00 按小时切窗补拉当天数据 | 所有者批准（A 方案 + 每日 04:00 补拉），架构已复审 |
+| 2026-12-10 | 1.0.33 | 代购订单取消：新增 `POST /shopping-orders/{id}/cancel`（仅 `pending_payment`/`pending_quote` 可取消，已支付走退款流程，重复取消幂等）；取消时同步取消派单与需求并写审计；下单契约增加可选 `quantity`（1–99），金额按商品价×数量计算；端点总数 103 → 104 | 所有者批准（未付款可取消 + 数量下单），架构已复审 |
 | 2026-11-17 | 1.0.30 | 住宿 V2 P0-08：hotel_order_status 增加 pending_merchant_confirmation（到店现付：未支付、待商家确认）；§7.7 状态机补充该分支。新增迁移 202611171400（枚举值）与 202611171410（确认超时索引），不改既有表列语义 | 所有者批准（方案 Q1 默认），架构复审通过 |
 | 2026-10-31 | 1.0.29 | 登记漂移修正：商家库 v2 与推广模块的 14 张表（merchant_categories / merchant_brands / merchant_business_hours / merchant_special_hours / merchant_deals / merchant_media / merchant_highlights / merchant_reviews / merchant_rating_stats / merchant_licenses / merchant_facilities / merchant_facility_links / promotion_campaigns / promotion_translations）此前只存在于迁移、未登记进 §6.2.1 清单，导致迁移一致性测试失败；本次仅补登记与计数（42→56 建表、43→57 含 schema_migrations），不新增表、端点或字段 | 所有者要求修复测试漂移，架构无实质变更 |

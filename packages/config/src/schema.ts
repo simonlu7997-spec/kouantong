@@ -273,6 +273,12 @@ export const envShape = {
   MARKETPLACE_JD_ELITE_ID: intVar(4, 1, 1000),
   MARKETPLACE_JD_APP_KEY: optionalText(),
   MARKETPLACE_JD_APP_SECRET: optionalText(),
+  /** 每天自动增量同步京东商品（默认关闭，避免未确认就产生调用量）。 */
+  CATALOG_SYNC_AUTO_ENABLED: boolVar(false),
+  /** 每天自动同步的触发小时（服务器本地时间 0–23）。 */
+  CATALOG_SYNC_DAILY_HOUR: intVar(3, 0, 23),
+  /** 单次增量同步拉取条数上限。 */
+  CATALOG_SYNC_DAILY_LIMIT: intVar(50, 1, 5000),
   MARKETPLACE_1688_APP_KEY: optionalText(),
   MARKETPLACE_1688_APP_SECRET: optionalText(),
   MARKETPLACE_TAOBAO_APP_KEY: optionalText(),

@@ -21,8 +21,13 @@ export interface JobScheduleEntry {
   payload?: unknown;
   /** 幂等键：命中活跃任务时不重复入队。 */
   dedupeKey?: string;
-  /** 调度间隔（毫秒）。 */
+  /** 调度间隔（毫秒）；设置了 dailyAtHour 时仅作兜底。 */
   everyMs: number;
+  /**
+   * 每天定点执行（服务器本地时间 0–23）。
+   * 到点后当天只触发一次；进程若在当天晚些时候重启，会补跑一次（重启不丢当日任务）。
+   */
+  dailyAtHour?: number;
 }
 
 export interface JobWorkerRunnerDeps {
@@ -57,6 +62,8 @@ export class JobWorkerRunner {
   private backoffMs = 0;
   private readonly sleepers = new Set<() => void>();
   private readonly scheduledAt = new Map<string, number>();
+  /** 定点任务当天是否已触发：key = 调度键，value = YYYY-M-D。 */
+  private readonly dailyDone = new Map<string, string>();
 
   constructor(deps: JobWorkerRunnerDeps) {
     this.deps = deps;
@@ -119,9 +126,17 @@ export class JobWorkerRunner {
     for (const entry of schedules) {
       const key = entry.dedupeKey ?? entry.jobType;
       const now = this.now();
-      const last = this.scheduledAt.get(key);
-      if (last !== undefined && now.getTime() - last < entry.everyMs) continue;
-      this.scheduledAt.set(key, now.getTime());
+      if (entry.dailyAtHour !== undefined) {
+        const dayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+        // 未到点 / 当天已跑过：跳过。
+        if (now.getHours() < entry.dailyAtHour) continue;
+        if (this.dailyDone.get(key) === dayKey) continue;
+        this.dailyDone.set(key, dayKey);
+      } else {
+        const last = this.scheduledAt.get(key);
+        if (last !== undefined && now.getTime() - last < entry.everyMs) continue;
+        this.scheduledAt.set(key, now.getTime());
+      }
       await this.deps.worker.deps.queue.enqueue({
         jobType: entry.jobType,
         payload: entry.payload ?? {},

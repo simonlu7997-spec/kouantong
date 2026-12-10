@@ -9,7 +9,8 @@
  */
 import { KttError } from '@ktt/contracts';
 import { assertOrderTransition } from '../domain/order-status.ts';
-import { splitServiceFee } from '../domain/fees.ts';
+import { splitServiceFee, SHOPPING_SERVICE_FEE_RATE } from '../domain/fees.ts';
+import { generatePickupCode } from '../domain/pickup-code.ts';
 import { generateShoppingOrderNo } from '../domain/ids.ts';
 import type {
   AuditRepositoryPort,
@@ -60,7 +61,8 @@ export interface ShoppingOrderServiceDeps {
   uow?: ShoppingOrderUnitOfWorkPort;
 }
 
-export const DEFAULT_PLATFORM_SHARE = 0.4;
+/** 平台分成：服务费的 50%（即商品价的 5%）。 */
+export const DEFAULT_PLATFORM_SHARE = 0.5;
 export const DEFAULT_DISPATCH_DUE_MINUTES = 30;
 
 export interface SelectQuoteCommand {
@@ -68,6 +70,8 @@ export interface SelectQuoteCommand {
   requestId: string;
   quoteId: string;
   preferredFulfillerMerchantId?: string | null;
+  /** 购买数量（1–99，缺省 1）。 */
+  quantity?: number;
 }
 
 export interface SelectQuoteResult {
@@ -88,6 +92,39 @@ export class ShoppingOrderService {
     return this.deps.platformShare ?? DEFAULT_PLATFORM_SHARE;
   }
 
+  /** 核销提货码：仅订单归属商家可操作，且只能核销一次。 */
+  async redeemPickupCode(input: {
+    merchantId: string;
+    orderId: string;
+    staffUserId: string;
+  }): Promise<ShoppingOrderRecord> {
+    const order = await this.deps.orders.findById(input.orderId);
+    if (!order) throw new KttError('KTT_1003', '订单不存在');
+    if (order.fulfillerMerchantId !== input.merchantId) {
+      throw new KttError('KTT_1002', '订单不属于当前商家');
+    }
+    if (order.pickupRedeemedAt !== null) throw new KttError('KTT_2003', '提货码已核销');
+    const updated = await this.deps.orders.redeemPickupCode(order.id, input.staffUserId, this.deps.clock.now());
+    if (!updated) throw new KttError('KTT_2003', '提货码已核销');
+    return updated;
+  }
+
+  /** 代购商标记「已按联盟链接下单」：仅订单归属商家可操作。 */
+  async setSourceLinkUsed(input: {
+    merchantId: string;
+    orderId: string;
+    used: boolean;
+  }): Promise<ShoppingOrderRecord> {
+    const order = await this.deps.orders.findById(input.orderId);
+    if (!order) throw new KttError('KTT_1003', '订单不存在');
+    if (order.fulfillerMerchantId !== input.merchantId) {
+      throw new KttError('KTT_1002', '订单不属于当前商家');
+    }
+    const updated = await this.deps.orders.setSourceLinkUsed(order.id, input.used);
+    if (!updated) throw new KttError('KTT_1003', '订单不存在');
+    return updated;
+  }
+
   /** POST /shopping/requests/:id/select。 */
   async selectQuote(command: SelectQuoteCommand): Promise<SelectQuoteResult> {
     const request = await this.deps.requests.findById(command.requestId);
@@ -104,10 +141,15 @@ export class ShoppingOrderService {
     if (quote.expiresAt.getTime() <= now.getTime()) throw new KttError('KTT_2101', '报价已过期');
 
     const fulfiller = await this.resolveFulfiller(command.preferredFulfillerMerchantId ?? null);
+    // 数量：1–99，缺省 1；商品价与服务费按数量放大，运费按单次计。
+    const quantity = Math.min(Math.max(Math.round(command.quantity ?? 1), 1), 99);
+    const goodsAmountFen = quote.itemPriceFen * quantity;
+    // 统一按当前规则计算服务费（商品价 10%），避免旧报价沿用历史费率。
+    const serviceFeeFen = Math.round(goodsAmountFen * SHOPPING_SERVICE_FEE_RATE);
     const fees = splitServiceFee({
-      goodsAmountFen: quote.itemPriceFen,
+      goodsAmountFen,
       shippingAmountFen: quote.estimatedShippingFen,
-      serviceFeeFen: quote.serviceFeeFen,
+      serviceFeeFen,
       platformShare: this.platformShare(),
     });
     const paymentMode = fulfiller && fulfiller.alipayAccountRef ? 'alipay_split' : 'merchant_direct';
@@ -122,13 +164,20 @@ export class ShoppingOrderService {
         shoppingQuoteId: quote.id,
         visitorId: request.visitorId,
         fulfillerMerchantId: fulfiller ? fulfiller.id : null,
-        goodsAmountFen: quote.itemPriceFen,
+        goodsAmountFen,
         shippingAmountFen: quote.estimatedShippingFen,
         serviceFeeFen: fees.serviceFeeFen,
         platformFeeFen: fees.platformFeeFen,
         fulfillerFeeFen: fees.fulfillerFeeFen,
         totalPayableFen: fees.totalPayableFen,
         paymentMode,
+        // 代购商按此联盟链接下单才可能返点：下单时固化到订单，后续服务商端展示。
+        sourceUrl:
+          typeof quote.sourceSnapshot.sourceUrl === 'string' && quote.sourceSnapshot.sourceUrl.length > 0
+            ? quote.sourceSnapshot.sourceUrl
+            : null,
+        // 提货码：服务端生成、写入订单，客户端与服务商端都展示，核销后失效。
+        pickupCode: generatePickupCode(),
         status: 'pending_payment',
       });
     } catch (error) {
@@ -289,6 +338,62 @@ export class ShoppingOrderService {
   }
 
   /** POST /shopping-orders/:id/confirm-delivery：已 delivered 时重复成功。 */
+  /**
+   * 未付款取消：仅 pending_payment / pending_quote 允许，已取消幂等返回。
+   * 已支付订单必须走退款流程，不允许直接取消。
+   */
+  async cancelOrderForVisitor(input: {
+    visitorId: string;
+    orderId: string;
+    reasonCode?: string | null;
+  }): Promise<ShoppingOrderRecord> {
+    const order = await this.getOrderForVisitor({ visitorId: input.visitorId, orderId: input.orderId });
+    if (order.status === 'cancelled') return order;
+    if (order.status !== 'pending_payment' && order.status !== 'pending_quote') {
+      throw new KttError('KTT_2003', '已支付订单不可直接取消，请走退款流程', { status: order.status });
+    }
+    const now = this.deps.clock.now();
+    const updated = await this.deps.orders.updateStatusOptimistic({
+      id: order.id,
+      expectedVersion: order.version,
+      fromStatuses: [order.status],
+      status: 'cancelled',
+      at: now,
+    });
+    if (!updated) {
+      const reloaded = await this.deps.orders.findById(order.id);
+      if (reloaded && reloaded.status === 'cancelled') return reloaded;
+      throw new KttError('KTT_1005', '资源版本冲突，请刷新后重试');
+    }
+    const task = await this.deps.dispatch.findByOrderId(order.id);
+    if (task && task.status !== 'completed' && task.status !== 'cancelled') {
+      await this.deps.dispatch.updateOptimistic({
+        id: task.id,
+        fromStatuses: [task.status],
+        status: 'cancelled',
+        at: now,
+      });
+    }
+    await this.deps.requests.updateStatus({
+      id: order.shoppingRequestId,
+      fromStatuses: ['clarifying', 'searching', 'quoted', 'selected', 'dispatched'],
+      status: 'cancelled',
+      at: now,
+    });
+    await this.deps.audit?.append({
+      actorType: 'visitor',
+      actorId: order.visitorId,
+      action: 'shopping.order.cancel',
+      resourceType: 'shopping_order',
+      resourceId: order.id,
+      requestId: null,
+      ipHash: null,
+      beforeData: { status: order.status },
+      afterData: { status: 'cancelled', reasonCode: input.reasonCode ?? null },
+    });
+    return updated;
+  }
+
   async confirmDelivery(input: { visitorId: string; orderId: string }): Promise<ShoppingOrderRecord> {
     const order = await this.getOrderForVisitor({ visitorId: input.visitorId, orderId: input.orderId });
     if (order.status === 'delivered') return order;
